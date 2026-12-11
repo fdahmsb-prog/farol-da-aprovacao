@@ -1,7 +1,8 @@
-# Farol da Aprovação — controle de estudos para concurso (versão 5)
+# Farol da Aprovação — controle de estudos para concurso (versão 6)
 
 Antigo Método Calango. Funciona no celular e no computador, instala como app e funciona sem internet.
-Os dados ficam só no aparelho; faça backups em Registro → Exportar backup.
+Desde a versão 6 o aluno entra com a **mesma conta do Método Camocim** e os dados ficam salvos na conta:
+troca de celular ou usa o computador e continua de onde parou.
 
 ## O que tem
 
@@ -12,20 +13,22 @@ Os dados ficam só no aparelho; faça backups em Registro → Exportar backup.
 | Questões | Cadernos linkados (Método Camocim, TecConcursos, Qconcursos), simulados com nota de corte e caderno de erros |
 | Edital | Concurso, banca, data da prova, nota de corte, disciplinas com peso e nível, assuntos do edital e plano semanal |
 | Evolução | Onde melhorar, gráfico semana a semana (horas e % de acerto), horas × meta, desempenho por disciplina e assuntos mais fracos |
-| Registro | Lançamento manual, histórico e backup |
+| Registro | Sua conta, lançamento manual, histórico e backup |
+
+## Conta e acesso
+
+- Login, cadastro e "Esqueci a senha" usam o Supabase do Camocim. Quem cria a conta fica **Aguardando liberação** até o professor liberar no Camocim (Administração). A liberação e a validade valem para os dois apps.
+- Os dados ficam no aparelho e vão para a conta (tabela `farol_dados`) logo depois de cada mudança. Sem internet, o Farol continua funcionando e envia quando a conexão volta.
+- No primeiro login, se houver dados antigos do Farol no aparelho, o Farol pergunta se deve levá-los para a conta.
+- "Sair da conta" apaga a cópia do aparelho (os dados continuam na conta).
 
 ## Integração com o Método Camocim
 
-No Camocim, o botão **Enviar ao Farol** (em cada caderno e no resultado do simulado) abre o Farol com o resultado.
-O Farol pergunta em qual disciplina lançar e, se você quiser, anota as questões erradas no caderno de erros.
-O endereço do Farol fica no `config.js` do Camocim (`farolUrl`).
+No Camocim, o botão **Enviar ao Farol** grava o resultado na conta (tabela `farol_eventos`) e abre o Farol,
+que pergunta em qual disciplina lançar. "Agora não" guarda o resultado para a próxima abertura.
+Se a gravação falhar, o Camocim usa o link com o resultado, como antes.
 
 ## Arquivos
 
-`index.html`, `manifest.webmanifest`, `sw.js`, `LEIA-ME.md` e a pasta `icons` (4 ícones novos do farol).
-
-## Atualizar no GitHub (repositório M-todo-Calango)
-
-1. Add file → Upload files → arraste todos os arquivos e a pasta `icons` → Commit changes.
-2. Espere o github-pages ficar verde. O app instalado se atualiza sozinho ao abrir.
-3. Os dados do Método Calango são trazidos automaticamente na primeira abertura.
+`index.html`, `config.js` (novo: endereço e chave pública do Supabase, igual ao do Camocim), `manifest.webmanifest`, `sw.js`, `LEIA-ME.md` e a pasta `icons`.
+As tabelas ficam em `supabase/farol.sql`, no repositório do Camocim.

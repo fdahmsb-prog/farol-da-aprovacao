@@ -1,6 +1,6 @@
 // Farol da Aprovação — service worker (funciona offline)
-const VERSAO = "farol-v5";
-const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest",
+const VERSAO = "farol-v6";
+const ARQUIVOS = ["./", "./index.html", "./config.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -19,8 +19,16 @@ self.addEventListener("fetch", e => {
       .catch(() => caches.match("./index.html")));
     return;
   }
-  // Fontes e arquivos do app: cache primeiro
-  if (url.origin === location.origin || url.host.endsWith("fonts.googleapis.com") || url.host.endsWith("fonts.gstatic.com")) {
+  // config.js: rede primeiro (pega mudanças de configuração), cache se offline
+  if (url.origin === location.origin && url.pathname.endsWith("/config.js")) {
+    e.respondWith(fetch(req, {cache: "no-store"}).then(r => { if (r.ok) { const c = r.clone(); caches.open(VERSAO).then(x => x.put(req, c)); } return r; })
+      .catch(() => caches.match(req, {ignoreSearch: true})));
+    return;
+  }
+  // Fontes, biblioteca de login (versão fixa) e arquivos do app: cache primeiro.
+  // As chamadas ao Supabase (outro endereço) nunca passam pelo cache.
+  const cdn = ["cdn.jsdelivr.net", "unpkg.com", "cdnjs.cloudflare.com"].includes(url.host) && /supabase-js(@|\/)2\.45\.4/.test(url.pathname);
+  if (url.origin === location.origin || cdn || url.host.endsWith("fonts.googleapis.com") || url.host.endsWith("fonts.gstatic.com")) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok || r.type === "opaque") { const c = r.clone(); caches.open(VERSAO).then(x => x.put(req, c)); }
       return r;
