@@ -1,4 +1,4 @@
-# Farol da Aprovação — controle de estudos para concurso (versão 6)
+# Farol da Aprovação — controle de estudos para concurso (versão 7)
 
 Antigo Método Calango. Funciona no celular e no computador, instala como app e funciona sem internet.
 Desde a versão 6 o aluno entra com a **mesma conta do Método Camocim** e os dados ficam salvos na conta:
@@ -8,10 +8,10 @@ troca de celular ou usa o computador e continua de onde parou.
 
 | Aba | Para que serve |
 |---|---|
-| Hoje | Contagem regressiva da prova, o que estudar hoje, revisões do dia, cadernos em andamento e caderno de erros |
-| Estudar | Cronômetro por disciplina e assunto (teoria, exercícios, revisão); agenda revisões em 1, 7 e 30 dias |
+| Hoje | Contagem regressiva da prova, cronograma do dia (com Iniciar e Feito), revisões do dia, cadernos em andamento e caderno de erros |
+| Estudar | Cronômetro livre ou **Pomodoro** (foco/pausa/pausa longa ajustáveis, som, vibração e aviso), por disciplina e assunto; só o tempo de foco entra na sessão; agenda revisões em 1, 7 e 30 dias |
 | Questões | Cadernos linkados (Método Camocim, TecConcursos, Qconcursos), simulados com nota de corte e caderno de erros |
-| Edital | Concurso, banca, data da prova, nota de corte, disciplinas com peso e nível, assuntos do edital e plano semanal |
+| Edital | **Meu cronograma**: questionário (prova e fase, tempo por dia, horário, concentração, simulados, peso/nível/dificuldade por matéria) que gera a semana com horários, blocos Pomodoro, revisões diárias, simulado semanal e dicas; botão para recalcular com o desempenho nas questões. Concurso, banca, data da prova, nota de corte, disciplinas com peso e nível, assuntos do edital e plano semanal |
 | Evolução | Onde melhorar, gráfico semana a semana (horas e % de acerto), horas × meta, desempenho por disciplina e assuntos mais fracos |
 | Registro | Sua conta, lançamento manual, histórico e backup |
 

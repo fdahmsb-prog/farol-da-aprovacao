@@ -215,6 +215,32 @@ details[open] > summary::before{content:"▾ "}
 .acct{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:var(--head-ink);font-weight:700;font-size:.85rem;text-decoration:none;flex:none;position:relative}
 .acct i{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:99px;border:2px solid var(--head);background:var(--ok)}
 .acct i.pend{background:var(--beam)} .acct i.off{background:var(--muted)} .acct i.err{background:var(--crit)}
+/* Pomodoro */
+.pomo-head{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.pomo-dots{display:inline-flex;gap:5px}.pomo-dots i{width:11px;height:11px;border-radius:99px;border:2px solid var(--crit);display:inline-block}.pomo-dots i.on{background:var(--crit)}
+.pomo-cfg{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.pomo-cfg summary{cursor:pointer;color:var(--muted)}
+.pomo-cfg .row label{flex:1 1 110px}
+/* Cronograma */
+.crono-sem{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.crono-dia{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.crono-dia.hoje{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-soft)}
+.crono-dia h3{margin:0 0 8px;display:flex;align-items:center;gap:6px;font-size:.98rem}.crono-dia h3 small{margin-left:auto;font-family:var(--mono);font-weight:400;color:var(--muted);font-size:.78rem}
+.crono-dia .list{gap:6px}.crono-dia .item{padding:8px 10px 8px 0}.crono-dia .item .s{font-size:.8rem}
+.item.crono-b{--stripe:var(--tc)}.item.crono-b.ok .t{color:var(--ok)}
+@media (max-width:620px){.qz-tab thead{display:none}.qz-tab tr{display:grid;grid-template-columns:90px 1fr;gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.qz-tab td{border:0;padding:0}.qz-tab td:first-child{grid-column:1/-1;font-weight:700}.qz-tab td:nth-child(4){grid-column:1/-1}.qz-tab td[data-l]::before{content:attr(data-l);display:block;font-size:.75rem;color:var(--muted)}}
+.crono-dicas{margin-top:14px}.crono-dicas summary{cursor:pointer}.crono-dicas ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.crono-vazio p{max-width:75ch;margin-top:0}
+dialog.dlg-q{width:min(720px,calc(100% - 20px))}
+.qz-passos{display:flex;gap:6px;flex-wrap:wrap;font-size:.78rem}.qz-passos span{padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.qz-passos span.on{background:var(--navy);color:var(--on-navy);border-color:var(--navy)}.qz-passos span.ok{color:var(--ok)}
+.qz-corpo{display:flex;flex-direction:column;gap:12px}.qz-corpo h3{margin:4px 0 0;font-size:1rem}
+.qz-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.qz-op{display:flex;flex-direction:row;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;font-weight:400}
+.qz-op:has(input:checked){border-color:var(--navy);background:var(--navy-soft)}
+.qz-op input{margin-top:4px;width:auto}.qz-op span{display:flex;flex-direction:column}.qz-op small{color:var(--muted);font-size:.8rem}
+.qz-dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.qz-tab select,.qz-tab input{min-width:0}
+.qz-res{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 @media (prefers-reduced-motion:no-preference){.clock.run{transition:color .3s} .meter .bar i{transition:width .4s}}
 </style>
 </head>
@@ -248,7 +274,7 @@ details[open] > summary::before{content:"▾ "}
     <div class="hero" id="hero"></div>
     <div class="grid2">
       <div class="sheet">
-        <div class="sheet-head"><h2>Estudar hoje</h2><span class="small muted mono" id="hojeMeta"></span></div>
+        <div class="sheet-head"><h2 id="hojeTit">Estudar hoje</h2><span class="small muted mono" id="hojeMeta"></span></div>
         <div class="meter"><div class="bar"><i id="hojeBar" style="width:0%"></i></div></div>
         <ul class="list" id="hojeSug"></ul>
       </div>
@@ -278,11 +304,14 @@ details[open] > summary::before{content:"▾ "}
           <label for="cAss" style="flex:2 1 200px">Assunto<select id="cAss"></select></label>
         </div>
         <div><h3 style="margin-bottom:6px">Tipo de estudo</h3><div class="tipos" id="cTipos"></div></div>
+        <div style="text-align:center"><div class="seg" id="cModo" role="group" aria-label="Modo do cronômetro"><button type="button" data-modo="livre" aria-pressed="true">Cronômetro livre</button><button type="button" data-modo="pomo" aria-pressed="false">Pomodoro</button></div></div>
         <div class="clock" id="clock">00:00:00</div>
         <div class="small muted" style="text-align:center" id="clockSub"></div>
+        <div id="pomoBox"></div>
         <div class="ctrls">
           <button class="primary" id="btnStart">Iniciar</button>
           <button id="btnStop">Concluir</button>
+          <button class="ghost" id="btnSkip" hidden>Pular</button>
           <button class="ghost" id="btnReset">Zerar</button>
         </div>
         <div class="savebox" id="saveBox" hidden>
@@ -403,6 +432,10 @@ details[open] > summary::before{content:"▾ "}
 
   <!-- EDITAL -->
   <section class="section" id="tab-edital" hidden>
+    <div class="sheet" id="cronoSheet">
+      <div class="sheet-head"><h2>Meu cronograma de estudos</h2></div>
+      <div id="cronoBox"></div>
+    </div>
     <div class="sheet">
       <h2>Concurso e prova</h2>
       <div class="row">
@@ -494,6 +527,7 @@ details[open] > summary::before{content:"▾ "}
   </section>
 </main>
 
+<dialog id="dlgQ" class="dlg-q"><div class="dlg" id="dlgQBody"></div></dialog>
 <dialog id="dlgRes"><div class="dlg" id="dlgResBody"></div></dialog>
 <div class="toast" id="toast" hidden></div>
 
@@ -525,7 +559,7 @@ const SPLIT={1:[55,30,15],2:[45,38,17],3:[35,45,20],4:[25,50,25],5:[15,55,30]};
 const ETAPAS=[1,7,30];
 
 /* ================= estado ================= */
-const VAZIO=()=>({versao:5,edital:{concurso:"",banca:"",dataProva:"",notaCorte:70},horasSemana:20,disciplinas:[],sessoes:[],revisoes:[],erros:[],simulados:[],cadernos:[]});
+const VAZIO=()=>({versao:5,edital:{concurso:"",banca:"",dataProva:"",notaCorte:70},horasSemana:20,disciplinas:[],sessoes:[],revisoes:[],erros:[],simulados:[],cadernos:[],perfil:null,crono:null,cronoFeito:{},pomo:{foco:25,pausa:5,longa:15,ciclos:4,auto:false,som:true}});
 let D=VAZIO();
 let exemplo=false;
 const CFG=window.FAROL_CONFIG||{};
@@ -647,36 +681,43 @@ function subirStatus(dId,aId,st){const a=assunto(dId,aId);if(!a)return;const ord
 /* ================= cronômetro ================= */
 let cron=LS("fa_cron")||{disc:null,assunto:"",tipo:"teoria",inicio:null,acum:0};
 let wake=null;
-const elapsed=()=>cron.acum+(cron.inicio?Date.now()-cron.inicio:0);
+const elapsed=()=>cron.acum+(cron.inicio&&(cron.modo!=="pomo"||cron.fase==="foco")?Math.min(Date.now(),cron.modo==="pomo"&&cron.fim?cron.fim:Infinity)-cron.inicio:0);
+/* pausa o relógio (no Pomodoro só o tempo de foco conta) */
+function pausarCron(){if(!cron.inicio)return;if(cron.modo==="pomo"){if(cron.fase==="foco")cron.acum+=Math.min(Date.now(),cron.fim)-cron.inicio;cron.rest=Math.max(0,cron.fim-Date.now())}else cron.acum+=Date.now()-cron.inicio;cron.inicio=null;soltarWake();saveCron()}
 const saveCron=()=>LS("fa_cron",cron);
 const fmtClock=ms=>{const s=Math.floor(ms/1000);return pad(Math.floor(s/3600))+":"+pad(Math.floor(s/60)%60)+":"+pad(s%60)};
 async function pedirWake(){try{if(navigator.wakeLock)wake=await navigator.wakeLock.request("screen")}catch(e){wake=null}}
 function soltarWake(){try{wake&&wake.release()}catch(e){}wake=null}
 function tick(){
-  $("clock").textContent=fmtClock(elapsed());$("clock").classList.toggle("run",!!cron.inicio);
+  if(cron.modo==="pomo"&&cron.inicio&&Date.now()>=cron.fim){pomoAvancar();return}
+  if(cron.modo==="pomo"){const r=Math.ceil(pomoRest()/1000);const txt=pad(Math.floor(r/60))+":"+pad(r%60);$("clock").textContent=txt;$("clock").style.color=FASES[cron.fase||"foco"].cor;document.title=cron.inicio?`${txt} · ${FASES[cron.fase||"foco"].nome} — Farol`:"Farol da Aprovação"}
+  else{$("clock").textContent=fmtClock(elapsed());$("clock").style.color="";if(document.title!=="Farol da Aprovação")document.title="Farol da Aprovação"}
+  $("clock").classList.toggle("run",!!cron.inicio);
   $("btnStop").disabled=elapsed()<1000;
   const p=plano()[cron.disc],st=stats()[cron.disc];
-  $("clockSub").textContent=p&&st?`${TIPOS[cron.tipo].nome}: ${fmtH(st.sem[cron.tipo]+elapsed()/60000)} de ${fmtH(p[cron.tipo])} previstos nesta semana`:(D.disciplinas.length?"":"Cadastre disciplinas na aba Edital para começar.");
+  $("clockSub").textContent=(cron.modo==="pomo"?`${FASES[cron.fase||"foco"].nome}${cron.inicio?"":" (parado)"} · `:"")+(p&&st?`${TIPOS[cron.tipo].nome}: ${fmtH(st.sem[cron.tipo]+elapsed()/60000)} de ${fmtH(p[cron.tipo])} previstos nesta semana`:(D.disciplinas.length?"":"Cadastre disciplinas na aba Edital para começar."));
 }
 setInterval(()=>{if(cron.inicio)tick()},1000);
-function irEstudar(dId,aId,tipo){if(cron.inicio){toast("Há um cronômetro rodando. Conclua ou pause antes.");location.hash="estudar";return}cron.disc=dId;cron.assunto=aId||"";cron.tipo=tipo||"teoria";saveCron();location.hash="estudar";renderEstudar()}
+function irEstudar(dId,aId,tipo,o){if(cron.inicio){toast("Há um cronômetro rodando. Conclua ou pause antes.");location.hash="estudar";return}cron.disc=dId;cron.assunto=aId||"";cron.tipo=tipo||"teoria";cron.bloco=(o&&o.bloco)||null;if(o&&o.pomo&&!cron.acum){cron.modo="pomo";pomoZerar();pedirNotificacao()}saveCron();location.hash="estudar";renderEstudar()}
 $("btnStart").onclick=()=>{
   if(!cron.disc){toast("Escolha uma disciplina.");return}
-  if(cron.inicio){cron.acum+=Date.now()-cron.inicio;cron.inicio=null;soltarWake()}else{cron.inicio=Date.now();pedirWake();$("saveBox").hidden=true}
+  if(cron.inicio)pausarCron();
+  else{if(cron.modo==="pomo"){cron.fase=cron.fase||"foco";const r=pomoRest();cron.inicio=Date.now();cron.fim=cron.inicio+r;cron.rest=null;pedirNotificacao()}else cron.inicio=Date.now();pedirWake();$("saveBox").hidden=true}
   saveCron();renderEstudar();
 };
 $("btnStop").onclick=()=>{
-  if(cron.inicio){cron.acum+=Date.now()-cron.inicio;cron.inicio=null;soltarWake();saveCron()}
+  pausarCron();
   $("sMin").value=Math.max(1,Math.round(elapsed()/60000));$("sQ").value=0;$("sA").value=0;$("saveErr").textContent="";
   $("sRevWrap").hidden=cron.tipo!=="teoria";$("sRev").checked=true;$("sMarca").checked=!!cron.assunto;
   $("saveBox").hidden=false;renderEstudar();$("sMin").focus();
 };
-$("btnReset").onclick=e=>armar(e.target,"Confirmar",()=>{cron.inicio=null;cron.acum=0;soltarWake();saveCron();$("saveBox").hidden=true;renderEstudar()});
+$("btnReset").onclick=e=>armar(e.target,"Confirmar",()=>{cron.inicio=null;cron.acum=0;cron.bloco=null;pomoZerar();soltarWake();saveCron();$("saveBox").hidden=true;renderEstudar()});
 $("btnCancelSave").onclick=()=>{$("saveBox").hidden=true};
 $("btnSave").onclick=()=>{
   const r=novaSessao({disc:cron.disc,assunto:cron.assunto,tipo:cron.tipo,min:$("sMin").value,questoes:$("sQ").value,acertos:$("sA").value,agendar:$("sRev").checked,marcar:$("sMarca").checked});
   if(r){$("saveErr").textContent=r;return}
-  cron.inicio=null;cron.acum=0;saveCron();$("saveBox").hidden=true;toast(cron.tipo==="teoria"&&$("sRev").checked?"Sessão salva e revisões agendadas.":"Sessão salva.");renderEstudar();
+  if(cron.bloco){marcarBloco(hoje(),cron.bloco,true);cron.bloco=null;salvar()}
+  cron.inicio=null;cron.acum=0;pomoZerar();saveCron();$("saveBox").hidden=true;render();toast(cron.tipo==="teoria"&&$("sRev").checked?"Sessão salva e revisões agendadas.":"Sessão salva.");renderEstudar();
 };
 $("cDisc").onchange=e=>{cron.disc=e.target.value;cron.assunto="";saveCron();renderEstudar()};
 $("cAss").onchange=e=>{cron.assunto=e.target.value;saveCron()};
@@ -688,7 +729,8 @@ function renderEstudar(){
   const p=plano()[cron.disc],st=stats()[cron.disc];
   $("cTipos").innerHTML=Object.entries(TIPOS).map(([k,t])=>`<button type="button" style="--tc:${t.cor}" data-tipo="${k}" aria-pressed="${cron.tipo===k}" ${cron.inicio?"disabled":""}>${t.nome}<small>${p?fmtH(st.sem[k])+" / "+fmtH(p[k]):"—"}</small></button>`).join("");
   $("cTipos").querySelectorAll("button").forEach(b=>b.onclick=()=>{cron.tipo=b.dataset.tipo;saveCron();renderEstudar()});
-  $("btnStart").textContent=cron.inicio?"Pausar":(cron.acum?"Continuar":"Iniciar");
+  $("btnStart").textContent=cron.inicio?"Pausar":cron.modo==="pomo"?((cron.fase||"foco")==="foco"?(cron.acum||cron.rest!=null?"Continuar foco":"Iniciar foco"):"Iniciar pausa"):(cron.acum?"Continuar":"Iniciar");
+  renderPomo();
   const d=disc(cron.disc);
   if(p&&st&&d){const pc=Math.min(100,p.min?100*st.semTot/p.min:0);
     $("cMeta").innerHTML=`<div class="sheet-head"><b>${esc(d.nome)}</b><span class="small muted">peso ${esc(d.peso)} · ${esc(NIVEIS[d.nivel]||"")}</span></div>
@@ -701,6 +743,268 @@ function renderEstudar(){
   const ult=D.sessoes.filter(s=>s.disc===cron.disc).sort((a,b)=>b.data.localeCompare(a.data)).slice(0,5);
   $("cUltimas").innerHTML=ult.length?`<div class="tbl"><table><thead><tr><th>Data</th><th>Tipo</th><th>Assunto</th><th class="n">Tempo</th><th class="n">Acerto</th></tr></thead><tbody>${ult.map(s=>`<tr><td>${fmtData(s.data)}</td><td><i class="dot" style="background:${TIPOS[s.tipo].cor}"></i>${TIPOS[s.tipo].nome}</td><td>${esc(nomeAss(s.disc,s.assunto)||"—")}</td><td class="n">${fmtH(s.min)}</td><td class="n">${s.questoes?s.acertos+"/"+s.questoes:"—"}</td></tr>`).join("")}</tbody></table></div>`:`<p class="small muted">Nenhuma sessão desta disciplina ainda.</p>`;
   tick();
+}
+
+
+/* ================= POMODORO =================
+   Modo do cronômetro: "livre" (conta tudo) ou "pomo" (blocos de foco com pausas).
+   Só o tempo de foco entra na sessão salva. Ajustes ficam em D.pomo (vão para a conta). */
+const POMO_PADRAO={foco:25,pausa:5,longa:15,ciclos:4,auto:false,som:true};
+const POMO=()=>({...POMO_PADRAO,...(D.pomo||{})});
+const FASES={foco:{nome:"Foco",cor:"var(--crit)"},pausa:{nome:"Pausa curta",cor:"var(--ok)"},longa:{nome:"Pausa longa",cor:"var(--teoria)"}};
+const durFase=f=>Math.max(1,Number(POMO()[f==="foco"?"foco":f==="pausa"?"pausa":"longa"])||1)*60000;
+const ehPomo=()=>cron.modo==="pomo";
+function pomoRest(){if(cron.inicio)return Math.max(0,cron.fim-Date.now());return cron.rest!=null?cron.rest:durFase(cron.fase||"foco")}
+let audioCtx=null;
+function bip(n){if(!POMO().som)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=i%2?660:880;o.connect(g);g.connect(audioCtx.destination);const t=audioCtx.currentTime+i*.35;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.start(t);o.stop(t+.32)}}catch(e){}}
+function avisarPomo(titulo,corpo){
+  bip(3);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  try{if(document.visibilityState!=="visible"&&"Notification" in window&&Notification.permission==="granted")new Notification(titulo,{body:corpo,icon:"icons/icon-192.png",tag:"farol-pomo"})}catch(e){}
+  toast(titulo+" — "+corpo);
+}
+function pedirNotificacao(){try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
+/* Avança as fases vencidas. Foco → pausa é automático; pausa → foco só se "começar o próximo foco sozinho"
+   estiver ligado e o aluno não tiver ficado mais de 1 minuto fora. */
+function pomoAvancar(){
+  const P=POMO();let mudou=false,g=0;
+  while(cron.inicio&&Date.now()>=cron.fim&&g++<20){
+    const fimAnt=cron.fim,atraso=Date.now()-fimAnt;mudou=true;
+    if(cron.fase==="foco"){
+      cron.acum+=fimAnt-cron.inicio;cron.pomos=(cron.pomos||0)+1;
+      cron.fase=cron.pomos%Math.max(1,+P.ciclos||4)===0?"longa":"pausa";
+      avisarPomo(`Pomodoro ${cron.pomos} concluído`,cron.fase==="longa"?`Pausa longa de ${P.longa} min: levante, beba água, descanse a vista.`:`Pausa de ${P.pausa} min. Afaste-se da tela.`);
+      if(atraso<60000){cron.inicio=fimAnt;cron.fim=fimAnt+durFase(cron.fase)}else{cron.inicio=null;cron.rest=durFase(cron.fase);soltarWake()}
+    }else{
+      cron.fase="foco";
+      avisarPomo("Pausa encerrada","Hora de voltar ao foco.");
+      if(P.auto&&atraso<60000){cron.inicio=fimAnt;cron.fim=fimAnt+durFase("foco")}else{cron.inicio=null;cron.rest=durFase("foco");soltarWake()}
+    }
+  }
+  if(mudou){saveCron();renderEstudar()}
+}
+function pomoZerar(){cron.fase="foco";cron.rest=null;cron.fim=null;cron.pomos=0}
+function renderPomo(){
+  const box=$("pomoBox");if(!box)return;
+  $("cModo").querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",(b.dataset.modo==="pomo")===ehPomo());b.disabled=!!cron.inicio||cron.acum>0});
+  $("btnSkip").hidden=!ehPomo();
+  if(!ehPomo()){box.innerHTML="";return}
+  const P=POMO(),f=cron.fase||"foco",n=cron.pomos||0,c=Math.max(1,+P.ciclos||4);
+  const feitos=n>0&&n%c===0&&f==="longa"?c:n%c;const dots=Array.from({length:c},(_,i)=>`<i class="${i<feitos?"on":""}"></i>`).join("");
+  $("btnSkip").textContent=f==="foco"?(cron.inicio?"Encerrar foco agora":"Ir para a pausa"):"Pular pausa";
+  box.innerHTML=`<div class="pomo-head"><span class="pill" style="background:${FASES[f].cor};color:#fff">${FASES[f].nome}</span><span class="pomo-dots" title="Pomodoros do ciclo">${dots}</span><span class="small muted">${n} ${n===1?"pomodoro":"pomodoros"} · foco total ${fmtH(elapsed()/60000)}</span></div>
+    <details class="pomo-cfg"><summary class="small">Ajustar o Pomodoro</summary>
+      <div class="row">
+        <label>Foco (min)<input type="number" min="5" max="120" data-p="foco" value="${P.foco}"></label>
+        <label>Pausa curta<input type="number" min="1" max="30" data-p="pausa" value="${P.pausa}"></label>
+        <label>Pausa longa<input type="number" min="5" max="60" data-p="longa" value="${P.longa}"></label>
+        <label>Pausa longa a cada<input type="number" min="2" max="8" data-p="ciclos" value="${P.ciclos}"></label>
+      </div>
+      <label class="check"><input type="checkbox" data-p="auto" ${P.auto?"checked":""}> Começar o próximo foco sozinho ao fim da pausa</label>
+      <label class="check"><input type="checkbox" data-p="som" ${P.som?"checked":""}> Tocar som e vibrar ao trocar de fase</label>
+      <p class="small muted">Durante o foco: celular no silencioso, uma aba só, um assunto só. Na pausa, saia da tela. A cada ${c} pomodoros, faça uma pausa longa.</p>
+    </details>`;
+  box.querySelectorAll("[data-p]").forEach(el=>el.onchange=()=>{const k=el.dataset.p;D.pomo={...POMO(),[k]:el.type==="checkbox"?el.checked:Math.max(1,Math.round(+el.value||POMO_PADRAO[k]))};if(!exemplo)salvar();if(!cron.inicio&&cron.rest!=null&&k===(cron.fase||"foco"))cron.rest=null;tick()});
+}
+$("cModo").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(cron.inicio||cron.acum){toast("Conclua ou zere a sessão atual antes de trocar o modo.");return}cron.modo=b.dataset.modo;pomoZerar();saveCron();if(ehPomo())pedirNotificacao();renderEstudar()});
+$("btnSkip").onclick=()=>{if(!ehPomo())return;
+  if(cron.inicio){cron.fim=Date.now();pomoAvancar();return}
+  cron.fase=(cron.fase||"foco")==="foco"?"pausa":"foco";cron.rest=null;saveCron();renderEstudar()};
+
+/* ================= CRONOGRAMA (questionário) =================
+   D.perfil = respostas do aluno; D.crono = semana-modelo gerada; D.cronoFeito = blocos concluídos por data. */
+const DIAS=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+const TIPOS_CRONO={...TIPOS,revdia:{nome:"Revisões do dia",cor:"var(--rev)"},simulado:{nome:"Simulado",cor:"var(--simu)"},correcao:{nome:"Correção do simulado",cor:"var(--simu)"}};
+const CONC={20:{foco:20,pausa:5,longa:15,bloco:40,txt:"Até 20 minutos"},25:{foco:25,pausa:5,longa:15,bloco:50,txt:"De 25 a 30 minutos"},50:{foco:50,pausa:10,longa:20,bloco:50,txt:"De 40 a 50 minutos"},60:{foco:50,pausa:10,longa:20,bloco:100,txt:"1 hora ou mais"}};
+const TEMPOS=[0,30,45,60,90,120,150,180,240,300,360,480];
+const dowHoje=()=>(new Date().getDay()+6)%7;
+const hm=min=>pad(Math.floor(min/60)%24)+":"+pad(min%60);
+
+function scoreCrono(d,p,st){
+  let s=Math.max(0,+d.peso||0)*(6-(+d.nivel||3));
+  const g=(p.gosto||{})[d.id];if(g==="dificil")s*=1.2;else if(g==="gosto")s*=.95;
+  const x=st[d.id];if(x&&x.q>=20){const ac=x.a/x.q;if(ac<.6)s*=1.25;else if(ac>=.85)s*=.85}
+  return s;
+}
+function splitCrono(d,p){
+  let [t,e,r]=SPLIT[d.nivel]||SPLIT[3];
+  if(p.fase==="pos"){const m=Math.min(10,t-10);t-=m;e+=m}
+  if(p.exp==="iniciante"&&p.fase!=="pos"){t+=8;e-=8}
+  if(p.exp==="avancado"){const m=Math.min(8,t-10);t-=m;e+=m}
+  return {teoria:t,exercicio:e,revisao:r};
+}
+function gerarCrono(p){
+  const st=stats(),B=Math.max(25,+p.bloco||50);
+  const discs=D.disciplinas.map(d=>({d,s:scoreCrono(d,p,st)})).filter(x=>x.s>0);
+  const dias=(p.dias||[]).map((m,i)=>({i,livre:+m||0,blocos:[]}));
+  if(p.fase==="pos"&&p.simulado&&dias[p.diaSim]&&dias[p.diaSim].livre>=120){const ds=dias[p.diaSim],m=Math.min(ds.livre>=300?240:ds.livre-60>=120?ds.livre-60:ds.livre,240);ds.blocos.push({id:uid(),tipo:"simulado",min:m});ds.livre-=m;if(ds.livre>=30){const c=Math.min(60,ds.livre);ds.blocos.push({id:uid(),tipo:"correcao",min:c});ds.livre-=c}}
+  dias.forEach(d=>{if(d.livre>=45){const r=d.livre>=240?30:d.livre>=120?20:15;d.blocos.unshift({id:uid(),tipo:"revdia",min:r});d.livre-=r}});
+  // fatias do dia em blocos de B minutos (a sobra vira um bloco menor, se tiver 20 min ou mais)
+  const slots=[];dias.forEach(d=>{let m=d.livre;while(m>=B){slots.push({dia:d.i,min:B});m-=B}if(m>=20)slots.push({dia:d.i,min:m});else if(m>0&&slots.length&&slots[slots.length-1].dia===d.i)slots[slots.length-1].min+=m});
+  if(!discs.length||!slots.length)return{gerado:hoje(),perfil:p,dias:dias.map(d=>({blocos:d.blocos}))};
+  // quantos blocos para cada disciplina (proporcional à prioridade, maior resto)
+  const soma=discs.reduce((a,x)=>a+x.s,0),N=slots.length;
+  discs.forEach(x=>{x.q=N*x.s/soma;x.n=Math.floor(x.q)});
+  let falta=N-discs.reduce((a,x)=>a+x.n,0);[...discs].sort((a,b)=>(b.q-b.n)-(a.q-a.n)).forEach(x=>{if(falta>0){x.n++;falta--}});
+  if(N>=discs.length)discs.filter(x=>!x.n).forEach(x=>{const doador=[...discs].sort((a,b)=>b.n-a.n)[0];if(doador.n>1){doador.n--;x.n=1}});
+  discs.forEach(x=>{const sp=splitCrono(x.d,p);const q={teoria:Math.round(x.n*sp.teoria/100),revisao:Math.round(x.n*sp.revisao/100)};q.exercicio=Math.max(0,x.n-q.teoria-q.revisao);if(q.teoria+q.revisao>x.n){q.revisao=Math.max(0,x.n-q.teoria);q.exercicio=0}x.rest={...q};x.usados=0});
+  // distribui intercalando: nunca a mesma disciplina em seguida e no máximo 2 blocos dela por dia
+  let ant=null;const porDia={};
+  slots.forEach(sl=>{
+    const pd=porDia[sl.dia]=porDia[sl.dia]||{};
+    const cand=discs.filter(x=>x.usados<x.n);
+    const ok=c=>c.d.id!==ant&&(pd[c.d.id]||0)<2;
+    const pool=cand.filter(ok).length?cand.filter(ok):cand.filter(c=>c.d.id!==ant).length?cand.filter(c=>c.d.id!==ant):cand;
+    pool.sort((a,b)=>(a.usados/a.n)-(b.usados/b.n)||b.s-a.s);
+    const x=pool[0];if(!x)return;
+    const tipo=["teoria","exercicio","revisao"].filter(t=>x.rest[t]>0).sort((a,b)=>x.rest[b]-x.rest[a]||(a==="teoria"?-1:1))[0]||"exercicio";
+    if(x.rest[tipo]>0)x.rest[tipo]--;x.usados++;pd[x.d.id]=(pd[x.d.id]||0)+1;ant=x.d.id;
+    dias[sl.dia].blocos.push({id:uid(),tipo,disc:x.d.id,min:sl.min});
+  });
+  // simulado e correção ficam no fim do dia; revisões do dia no começo
+  dias.forEach(d=>{const ord={revdia:0,teoria:1,exercicio:1,revisao:1,simulado:2,correcao:3};d.blocos.sort((a,b)=>ord[a.tipo]-ord[b.tipo])});
+  return{gerado:hoje(),perfil:p,dias:dias.map(d=>({blocos:d.blocos}))};
+}
+/* horários sugeridos a partir do horário de início informado no questionário */
+function horarios(diaIdx){
+  const c=D.crono;if(!c)return[];const p=c.perfil||{};const [h,m]=(p.inicio||"19:00").split(":").map(Number);let t=(h||0)*60+(m||0);
+  const P=POMO();// duração real = foco + pausas curtas dentro do bloco; entre blocos, uma pausa curta
+  return(c.dias[diaIdx]||{blocos:[]}).blocos.map(b=>{const ini=t;const pausas=["teoria","exercicio","revisao"].includes(b.tipo)?Math.max(0,Math.ceil(b.min/Math.max(5,+P.foco||25))-1)*(+P.pausa||5):0;const fim=ini+b.min+pausas;t=fim+(+P.pausa||5);return{ini,fim}});
+}
+const feitoKey=(data,id)=>data+":"+id;
+function blocoFeito(data,b){if((D.cronoFeito||{})[feitoKey(data,b.id)])return true;return false}
+function marcarBloco(data,id,v){garantirReal();D.cronoFeito=D.cronoFeito||{};if(v)D.cronoFeito[feitoKey(data,id)]=1;else delete D.cronoFeito[feitoKey(data,id)];
+  const lim=addDias(hoje(),-60);for(const k in D.cronoFeito)if(k.slice(0,10)<lim)delete D.cronoFeito[k];salvar()}
+function adesaoSemana(){
+  const c=D.crono;if(!c)return null;const ini=isoDe(semanaInicio());let tot=0,ok=0;
+  for(let i=0;i<=dowHoje();i++){const data=addDias(ini,i);(c.dias[i]||{blocos:[]}).blocos.forEach(b=>{tot+=b.min;if(blocoFeito(data,b))ok+=b.min})}
+  return{tot,ok};
+}
+function descBloco(b){
+  const t=TIPOS_CRONO[b.tipo]||TIPOS_CRONO.exercicio;
+  if(b.tipo==="revdia")return{t:"Revisões do dia",s:"Revisões agendadas (1, 7 e 30 dias) e caderno de erros"};
+  if(b.tipo==="simulado")return{t:"Simulado",s:"Prova completa no tempo real, sem consulta"};
+  if(b.tipo==="correcao")return{t:"Correção do simulado",s:"Anote os erros no caderno de erros"};
+  const d=disc(b.disc);const prox=d&&b.tipo==="teoria"?d.assuntos.find(a=>a.status==="pendente"):null;
+  return{t:d?d.nome:"(disciplina removida)",s:t.nome+(prox?" · próximo assunto: "+prox.nome:"")};
+}
+function iniciarBloco(b){
+  if(b.tipo==="revdia"){const r=revPend().find(r=>r.data<=hoje());if(r){irEstudar(r.disc,r.assunto,"revisao",{pomo:true,bloco:b.id})}else{location.hash="questoes";setSub("erros");toast("Sem revisões agendadas hoje: refaça as questões do caderno de erros.")}return}
+  if(b.tipo==="simulado"||b.tipo==="correcao"){location.hash="questoes";setSub("simulados");return}
+  const d=disc(b.disc);if(!d){toast("Essa disciplina foi removida. Refaça o cronograma.");return}
+  const prox=b.tipo==="teoria"?d.assuntos.find(a=>a.status==="pendente"):null;
+  irEstudar(d.id,prox?prox.id:"",b.tipo,{pomo:true,bloco:b.id});
+}
+function listaBlocosHtml(diaIdx,data,comAcoes){
+  const c=D.crono;const bl=(c&&c.dias[diaIdx]||{blocos:[]}).blocos;const hs=horarios(diaIdx);
+  if(!bl.length)return`<li class="item ok"><div><div class="t">Dia livre</div><div class="s">Descanso também faz parte do plano.</div></div></li>`;
+  return bl.map((b,k)=>{const x=descBloco(b),f=data&&blocoFeito(data,b);return`<li class="item crono-b ${f?"ok":""}" style="--tc:${(TIPOS_CRONO[b.tipo]||{}).cor}"><div><div class="t">${f?"✓ ":""}${esc(x.t)}</div><div class="s"><span class="mono">${hm(hs[k].ini)}–${hm(hs[k].fim)}</span> · ${fmtH(b.min)} · ${esc(x.s)}</div></div>${comAcoes?`<div class="acts">${f?`<button class="sm ghost" data-bdes="${b.id}">Desfazer</button>`:`<button class="sm primary" data-bgo="${b.id}">Iniciar</button><button class="sm" data-bok="${b.id}" title="Marcar como feito">Feito</button>`}</div>`:""}</li>`}).join("");
+}
+function ligarBlocos(el,diaIdx,data){
+  const bl=(D.crono&&D.crono.dias[diaIdx]||{blocos:[]}).blocos;const ach=id=>bl.find(b=>b.id===id);
+  el.querySelectorAll("[data-bgo]").forEach(b=>b.onclick=()=>iniciarBloco(ach(b.dataset.bgo)));
+  el.querySelectorAll("[data-bok]").forEach(b=>b.onclick=()=>{marcarBloco(data,b.dataset.bok,true);render();toast("Bloco concluído.")});
+  el.querySelectorAll("[data-bdes]").forEach(b=>b.onclick=()=>{marcarBloco(data,b.dataset.bdes,false);render()});
+}
+function dicasCrono(p){
+  const out=[];const tot=(p.dias||[]).reduce((a,m)=>a+(+m||0),0),dp=diasProva();
+  const dif=D.disciplinas.filter(d=>(p.gosto||{})[d.id]==="dificil").map(d=>d.nome);
+  const top=[...D.disciplinas].sort((a,b)=>(b.peso||0)-(a.peso||0)).slice(0,2).map(d=>d.nome);
+  if(dp!==null&&dp>=0&&dp<60)out.push(`Faltam ${dp} dias: priorize ${top.join(" e ")||"as matérias de maior peso"}, questões da banca${D.edital.banca?" "+D.edital.banca:""} e revisão. Evite começar conteúdos muito extensos agora.`);
+  if(tot<600)out.push(`Com ${fmtH(tot)} por semana, a constância vale mais que a quantidade: estude um pouco todos os dias previstos, sem compensar tudo no fim de semana.`);
+  if(p.fase==="pos")out.push("Edital publicado: estude pelo edital, faça muitas questões da banca e um simulado por semana no tempo real da prova.");
+  else out.push("Antes do edital: use o último edital como base, foque em teoria das matérias básicas e de maior peso e já resolva questões para fixar.");
+  if(p.exp==="iniciante")out.push("Primeiro concurso: comece cada assunto pela teoria e logo depois faça de 10 a 20 questões fáceis. Questão é treino, não prova.");
+  if(dif.length)out.push(`Comece o dia pelas matérias em que tem dificuldade (${dif.slice(0,3).join(", ")}), quando a cabeça está descansada.`);
+  if(+p.conc<=25)out.push("Use o Pomodoro curto e deixe o celular em outro cômodo durante o foco. Aos poucos, aumente o tempo de foco.");
+  if((p.dias||[]).every(m=>+m>0))out.push("Você marcou estudo nos 7 dias: reserve ao menos meio dia de descanso por semana para evitar esgotamento.");
+  out.push("Ao terminar cada bloco, feche o material e tente explicar o assunto em voz alta ou escrever um resumo de memória (recordação ativa).");
+  out.push("As revisões de 1, 7 e 30 dias são agendadas sozinhas quando você salva uma sessão de teoria. Não pule as revisões do dia.");
+  out.push("Durma bem: a memória se consolida durante o sono. Estudar de madrugada costuma render menos.");
+  return out;
+}
+function renderCrono(){
+  const box=$("cronoBox");if(!box)return;const c=D.crono;
+  if(!c){box.innerHTML=`<div class="crono-vazio"><p>Responda a um questionário rápido (cerca de 3 minutos) sobre o seu tempo disponível, o seu nível em cada matéria e a sua prova. O Farol monta um cronograma semanal com blocos de estudo, Pomodoro, revisões e simulados.</p><div class="row"><button class="primary" id="btnQuest">Responder o questionário</button></div></div>`;$("btnQuest").onclick=()=>abrirQuest();return}
+  const p=c.perfil||{};const tot=c.dias.reduce((a,d)=>a+d.blocos.reduce((x,b)=>x+b.min,0),0);const ad=adesaoSemana();
+  box.innerHTML=`<div class="sheet-head"><span class="small muted">Gerado em ${fmtData(c.gerado)} · ${fmtH(tot)} por semana · blocos de ${fmtH(p.bloco||50)} · Pomodoro ${POMO().foco}/${POMO().pausa}${ad&&ad.tot?` · cumprido nesta semana: <b>${Math.round(100*ad.ok/ad.tot)}%</b>`:""}</span>
+      <div class="row"><button class="sm" id="btnReger" title="Recalcula com seu desempenho atual nas questões">Atualizar com meu desempenho</button><button class="sm ghost" id="btnQuest">Refazer o questionário</button></div></div>
+    <div class="crono-sem">${c.dias.map((d,i)=>`<div class="crono-dia ${i===dowHoje()?"hoje":""}"><h3>${DIAS[i]}${i===dowHoje()?' <span class="pill info">hoje</span>':""}<small>${fmtH(d.blocos.reduce((a,b)=>a+b.min,0))}</small></h3><ul class="list">${listaBlocosHtml(i,null,false)}</ul></div>`).join("")}</div>
+    <details class="crono-dicas" open><summary><b>Dicas para o seu perfil</b></summary><ul>${dicasCrono(p).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>`;
+  $("btnQuest").onclick=()=>abrirQuest();
+  $("btnReger").onclick=()=>{garantirReal();D.crono=gerarCrono(p);salvar();render();toast("Cronograma atualizado com o seu desempenho.")};
+}
+
+/* ---------- questionário em etapas ---------- */
+let QZ=null,qzPasso=0;
+function abrirQuest(){
+  const p=(D.crono&&D.crono.perfil)||D.perfil||{};
+  QZ={concurso:D.edital.concurso||"",banca:D.edital.banca||"",dataProva:D.edital.dataProva||"",fase:p.fase||"pre",exp:p.exp||"intermediario",
+      dias:p.dias?[...p.dias]:[120,120,120,120,120,240,0],turno:p.turno||"noite",inicio:p.inicio||"19:00",conc:String(p.conc||25),
+      simulado:p.simulado!==undefined?p.simulado:true,diaSim:p.diaSim!==undefined?p.diaSim:5,gosto:{...(p.gosto||{})},
+      discs:D.disciplinas.map(d=>({id:d.id,nome:d.nome,peso:d.peso,nivel:d.nivel})),novas:""};
+  qzPasso=0;renderQuest();const dl=$("dlgQ");if(!dl.open)dl.showModal();
+}
+const QZ_PASSOS=["Sua prova","Tempo disponível","Foco e simulados","Suas matérias","Resumo"];
+function lerQuest(){
+  const v=id=>$(id)?$(id).value:undefined;const b=$("dlgQBody");
+  if(qzPasso===0){QZ.concurso=v("qConc").trim();QZ.banca=v("qBanca").trim();QZ.dataProva=v("qData");QZ.fase=b.querySelector('[name=qFase]:checked').value;QZ.exp=b.querySelector('[name=qExp]:checked').value}
+  if(qzPasso===1){QZ.dias=DIAS.map((_,i)=>+v("qD"+i)||0);QZ.turno=b.querySelector('[name=qTurno]:checked').value;QZ.inicio=v("qIni")||"19:00"}
+  if(qzPasso===2){QZ.conc=b.querySelector('[name=qConc]:checked').value;if($("qSim")){QZ.simulado=$("qSim").checked;QZ.diaSim=+v("qDiaSim")}}
+  if(qzPasso===3){QZ.discs.forEach(d=>{d.nivel=+v("qN_"+d.id)||3;d.peso=Math.max(0,+v("qP_"+d.id)||0);QZ.gosto[d.id]=v("qG_"+d.id)});QZ.novas=v("qNovas")||""}
+}
+function validarQuest(){
+  if(qzPasso===1&&!QZ.dias.some(m=>m>0))return"Marque o tempo de estudo de pelo menos um dia.";
+  if(qzPasso===3&&!QZ.discs.length&&!QZ.novas.trim())return"Informe as matérias da sua prova.";
+  return"";
+}
+function renderQuest(){
+  const b=$("dlgQBody");const radio=(nome,val,ops)=>`<div class="qz-ops">${ops.map(([v,t,s])=>`<label class="qz-op"><input type="radio" name="${nome}" value="${v}" ${String(val)===String(v)?"checked":""}><span><b>${t}</b>${s?`<small>${s}</small>`:""}</span></label>`).join("")}</div>`;
+  const tsel=(id,val)=>`<select id="${id}">${TEMPOS.map(t=>`<option value="${t}" ${+val===t?"selected":""}>${t?fmtH(t):"Não estudo"}</option>`).join("")}</select>`;
+  let corpo="";
+  if(qzPasso===0)corpo=`<div class="row"><label style="flex:2 1 220px">Concurso<input id="qConc" value="${esc(QZ.concurso)}" placeholder="ex.: SEFAZ – Auditor Fiscal"></label><label>Banca<input id="qBanca" value="${esc(QZ.banca)}" placeholder="ex.: FCC"></label><label>Data da prova<input id="qData" type="date" value="${esc(QZ.dataProva)}"></label></div>
+    <h3>Em que fase você está?</h3>${radio("qFase",QZ.fase,[["pre","Edital ainda não saiu","Estudo de base, pelo último edital"],["pos","Edital publicado","Reta de preparação para a prova"]])}
+    <h3>Sua experiência com concursos</h3>${radio("qExp",QZ.exp,[["iniciante","Estou começando","Primeiro concurso ou pouca base"],["intermediario","Já estudei antes","Conheço parte das matérias"],["avancado","Já fiz várias provas","Bato perto da nota de corte"]])}`;
+  if(qzPasso===1)corpo=`<p class="small muted">Quanto tempo <b>líquido</b> você consegue estudar em cada dia? Seja realista: um plano possível vale mais que um plano ideal.</p>
+    <div class="qz-dias">${DIAS.map((d,i)=>`<label>${d}${tsel("qD"+i,QZ.dias[i])}</label>`).join("")}</div>
+    <p class="small"><b>Total: <span id="qTot">${fmtH(QZ.dias.reduce((a,m)=>a+m,0))}</span> por semana</b></p>
+    <h3>Melhor horário para estudar</h3>${radio("qTurno",QZ.turno,[["manha","Manhã"],["tarde","Tarde"],["noite","Noite"]])}
+    <label style="max-width:200px">Começo os estudos às<input id="qIni" type="time" value="${esc(QZ.inicio)}"></label>`;
+  if(qzPasso===2)corpo=`<h3>Por quanto tempo você consegue manter a concentração sem pausa?</h3>${radio("qConc",QZ.conc,Object.entries(CONC).map(([k,c])=>[k,c.txt,`Pomodoro de ${c.foco} min de foco + ${c.pausa} de pausa · blocos de ${fmtH(c.bloco)}`]))}
+    ${QZ.fase==="pos"?`<h3>Simulados</h3><label class="check"><input type="checkbox" id="qSim" ${QZ.simulado?"checked":""}> Quero fazer um simulado por semana (precisa de pelo menos 2 h livres no dia)</label><label style="max-width:220px">Dia do simulado<select id="qDiaSim">${DIAS.map((d,i)=>`<option value="${i}" ${QZ.diaSim===i?"selected":""}>${d}</option>`).join("")}</select></label>`:`<p class="small muted">Os simulados semanais entram no cronograma quando você marcar que o edital foi publicado.</p>`}`;
+  if(qzPasso===3)corpo=`<p class="small muted">Para cada matéria, informe o peso na prova (quantidade de questões ou peso do edital), o quanto você já sabe e como se sente com ela.</p>
+    ${QZ.discs.length?`<div class="tbl"><table class="qz-tab"><thead><tr><th>Matéria</th><th>Peso</th><th>Quanto já sei</th><th>Como me sinto</th></tr></thead><tbody>${QZ.discs.map(d=>`<tr><td>${esc(d.nome)}</td><td data-l="Peso"><input type="number" min="0" step="1" id="qP_${d.id}" value="${esc(d.peso)}" style="width:70px"></td><td data-l="Quanto já sei"><select id="qN_${d.id}">${[1,2,3,4,5].map(n=>`<option value="${n}" ${+d.nivel===n?"selected":""}>${NIVEIS[n]}</option>`).join("")}</select></td><td data-l="Como me sinto"><select id="qG_${d.id}"><option value="neutro">Normal</option><option value="gosto" ${QZ.gosto[d.id]==="gosto"?"selected":""}>Gosto / tenho facilidade</option><option value="dificil" ${QZ.gosto[d.id]==="dificil"?"selected":""}>Tenho dificuldade</option></select></td></tr>`).join("")}</tbody></table></div>`:""}
+    <label>${QZ.discs.length?"Faltou alguma matéria? ":""}Escreva uma por linha (peso 1 e nível intermediário; ajuste depois no Edital)<textarea id="qNovas" rows="3" placeholder="Língua Portuguesa&#10;Direito Tributário&#10;Contabilidade Geral">${esc(QZ.novas)}</textarea></label>`;
+  if(qzPasso===4){const tot=QZ.dias.reduce((a,m)=>a+m,0),c=CONC[QZ.conc];const n=QZ.discs.length+QZ.novas.split("\n").filter(s=>s.trim()).length;
+    corpo=`<ul class="qz-res"><li><b>${esc(QZ.concurso||"Sua prova")}</b>${QZ.banca?" · "+esc(QZ.banca):""}${QZ.dataProva?" · prova em "+fmtData(QZ.dataProva):""}</li>
+      <li>${QZ.fase==="pos"?"Edital publicado":"Antes do edital"} · ${{iniciante:"começando",intermediario:"já estudou antes",avancado:"já fez várias provas"}[QZ.exp]}</li>
+      <li>${fmtH(tot)} por semana em ${QZ.dias.filter(m=>m>0).length} dias, começando às ${esc(QZ.inicio)}</li>
+      <li>Pomodoro ${c.foco}/${c.pausa} min, blocos de ${fmtH(c.bloco)}${QZ.fase==="pos"&&QZ.simulado?" · simulado às "+DIAS[QZ.diaSim].toLowerCase()+"s":""}</li>
+      <li>${n} ${n===1?"matéria":"matérias"}. Matérias de peso alto e pouco dominadas ganham mais blocos, e as que você marcou com dificuldade ganham um reforço. O seu acerto nas questões também entra na conta.</li></ul>
+      <p class="small muted">As horas por semana, os pesos e os níveis também serão atualizados na aba Edital. Você pode refazer o questionário quando quiser.</p>`}
+  b.innerHTML=`<div class="sheet-head"><h2>Montar meu cronograma</h2><button class="sm ghost" id="qzX" aria-label="Fechar">✕</button></div>
+    <div class="qz-passos">${QZ_PASSOS.map((t,i)=>`<span class="${i===qzPasso?"on":i<qzPasso?"ok":""}">${i+1}. ${t}</span>`).join("")}</div>
+    <div class="qz-corpo">${corpo}</div><div class="small" id="qzErr" style="color:var(--crit)"></div>
+    <div class="row" style="justify-content:space-between">${qzPasso?`<button id="qzVolta">Voltar</button>`:"<span></span>"}<button class="primary" id="qzVai">${qzPasso===4?"Gerar meu cronograma":"Continuar"}</button></div>`;
+  $("qzX").onclick=()=>$("dlgQ").close();
+  if($("qzVolta"))$("qzVolta").onclick=()=>{lerQuest();qzPasso--;renderQuest()};
+  if(qzPasso===1)b.querySelectorAll(".qz-dias select").forEach(s=>s.onchange=()=>{$("qTot").textContent=fmtH(DIAS.reduce((a,_,i)=>a+(+$("qD"+i).value||0),0))});
+  if(qzPasso===1)b.querySelectorAll('[name=qTurno]').forEach(r=>r.onchange=()=>{$("qIni").value={manha:"08:00",tarde:"14:00",noite:"19:00"}[r.value]});
+  $("qzVai").onclick=()=>{lerQuest();const e=validarQuest();if(e){$("qzErr").textContent=e;return}if(qzPasso<4){qzPasso++;renderQuest();b.scrollTop=0;return}concluirQuest()};
+}
+function concluirQuest(){
+  garantirReal();
+  D.edital.concurso=QZ.concurso;D.edital.banca=QZ.banca;D.edital.dataProva=QZ.dataProva;
+  QZ.discs.forEach(x=>{const d=disc(x.id);if(d){d.peso=x.peso;d.nivel=x.nivel}});
+  const ex=new Set(D.disciplinas.map(d=>norm(d.nome)));
+  QZ.novas.split("\n").map(s=>s.trim()).filter(Boolean).forEach(n=>{if(!ex.has(norm(n))){D.disciplinas.push({id:uid(),nome:n.slice(0,80),peso:1,nivel:3,assuntos:[]});ex.add(norm(n))}});
+  const c=CONC[QZ.conc]||CONC[25];
+  D.pomo={...POMO(),foco:c.foco,pausa:c.pausa,longa:c.longa};
+  const perfil={fase:QZ.fase,exp:QZ.exp,dias:QZ.dias,turno:QZ.turno,inicio:QZ.inicio,conc:+QZ.conc,bloco:c.bloco,simulado:QZ.fase==="pos"&&QZ.simulado,diaSim:QZ.diaSim,gosto:QZ.gosto,respondido:hoje()};
+  D.perfil=perfil;D.horasSemana=Math.round(QZ.dias.reduce((a,m)=>a+m,0)/6)/10;
+  D.crono=gerarCrono(perfil);
+  if(cron.modo!=="pomo"&&!cron.inicio&&!cron.acum){cron.modo="pomo";pomoZerar();saveCron()}
+  salvar();$("dlgQ").close();render();location.hash="edital";setTimeout(()=>{const el=$("cronoSheet");if(el)el.scrollIntoView({behavior:"smooth"})},60);
+  toast("Cronograma pronto! O de hoje aparece na aba Hoje.");
 }
 
 /* ================= HOJE ================= */
@@ -722,9 +1026,12 @@ function renderHoje(){
       <p>Com o concurso e a data no Edital, o Farol mostra a contagem regressiva e ajusta o que estudar.</p>
       <div><a class="btn sm" href="#edital">Abrir Edital</a></div>
     </div>`;
-  $("hojeMeta").textContent=`${fmtH(hojeMin)} de ${fmtH(metaDia)}`;
-  $("hojeBar").style.width=Math.min(100,metaDia?100*hojeMin/metaDia:0)+"%";
-  $("hojeBar").className=hojeMin>=metaDia&&metaDia?"gold":"";
+  const cr=D.crono&&D.crono.dias[dowHoje()];const metaCr=cr?cr.blocos.reduce((a,b)=>a+b.min,0):null;
+  const meta=metaCr!==null?metaCr:metaDia;
+  $("hojeTit").textContent=D.crono?"Cronograma de hoje":"Estudar hoje";
+  $("hojeMeta").textContent=`${fmtH(hojeMin)} de ${fmtH(meta)}`;
+  $("hojeBar").style.width=Math.min(100,meta?100*hojeMin/meta:0)+"%";
+  $("hojeBar").className=hojeMin>=meta&&meta?"gold":"";
   // sugestões
   const p=plano(),st=stats();const dow=(new Date().getDay()+6)%7;const restam=7-dow;
   const sug=D.disciplinas.map(d=>{const m=p[d.id],x=st[d.id];const falta=Math.max(0,m.min-x.semTot);
@@ -735,6 +1042,9 @@ function renderHoje(){
     sug.length?sug.map(s=>`<li class="item info"><div><div class="t">${esc(s.d.nome)}</div><div class="s">${TIPOS[s.tipo].nome} · cerca de ${fmtH(s.hojeMin)} hoje${s.prox&&s.tipo==="teoria"?" · próximo assunto: "+esc(s.prox.nome):""}</div></div><div class="acts"><button class="sm primary" data-go="${s.d.id}" data-tipo="${s.tipo}" data-ass="${s.tipo==="teoria"&&s.prox?s.prox.id:""}">Estudar</button></div></li>`).join("")
     :`<li class="item ok"><div><div class="t">Meta da semana cumprida</div><div class="s">Aproveite para revisar ou fazer questões.</div></div></li>`;
   $("hojeSug").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>irEstudar(b.dataset.go,b.dataset.ass,b.dataset.tipo));
+  if(D.crono){$("hojeSug").innerHTML=listaBlocosHtml(dowHoje(),hoje(),true)+`<li class="small muted"><a href="#edital" data-crono="1">Ver a semana inteira</a> · os blocos usam o Pomodoro.</li>`;ligarBlocos($("hojeSug"),dowHoje(),hoje())}
+  else if(D.disciplinas.length&&!exemplo)$("hojeSug").insertAdjacentHTML("afterbegin",`<li class="item gold"><div><div class="t">Monte seu cronograma</div><div class="s">Responda 5 perguntas e receba um plano semanal com horários, Pomodoro e revisões.</div></div><div class="acts"><button class="sm primary" id="hojeQuest">Responder</button></div></li>`);
+  if($("hojeQuest"))$("hojeQuest").onclick=()=>abrirQuest();
   // revisões
   const rv=revPend().filter(r=>r.data<=hoje());
   $("revCount").textContent=rv.length?rv.length+(rv.length===1?" pendente":" pendentes"):"em dia";
@@ -840,6 +1150,7 @@ function renderErros(){
 /* ================= EDITAL ================= */
 let assAberto=null;
 function renderEdital(){
+  renderCrono();
   const ed=D.edital;const set=(id,v)=>{if(document.activeElement!==$(id))$(id).value=v??""};
   set("dConc",ed.concurso);set("dBanca",ed.banca);set("dData",ed.dataProva);set("dCorte",ed.notaCorte);set("dHoras",D.horasSemana);
   const p=plano();
