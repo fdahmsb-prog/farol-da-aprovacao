@@ -221,6 +221,37 @@ details[open] > summary::before{content:"▾ "}
 .acct{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:var(--head-ink);font-weight:700;font-size:.85rem;text-decoration:none;flex:none;position:relative}
 .acct i{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:99px;border:2px solid var(--head);background:var(--ok)}
 .acct i.pend{background:var(--beam)} .acct i.off{background:var(--muted)} .acct i.err{background:var(--crit)}
+/* Calendário */
+.cal-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.cal-top .row{align-items:center;gap:6px}
+.cal-tit{margin:0;min-width:180px;text-align:center;font-size:1.1rem}.cal-tit::first-letter{text-transform:uppercase}
+.cal-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.cal-kpis div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.cal-kpis span{font-size:.82rem;color:var(--muted)}.cal-kpis b{font-family:var(--mono);font-size:.9rem;white-space:nowrap}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-h{text-align:center;font-size:.78rem;font-weight:700;color:var(--muted);padding:2px 0}
+.cal-c{border:1px solid var(--line);border-radius:9px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;color:var(--ink);background:var(--bg);cursor:pointer;padding:4px 2px}
+.cal-c b{font-size:1rem}.cal-c small{font-family:var(--mono);font-size:.7rem;opacity:.85}
+.cal-c.vazio{border:0;background:none;cursor:default}
+.cal-c.fut{opacity:.45}
+.cal-c.n1{background:#dff3e4;border-color:#b9e2c4}.cal-c.n2{background:#7fcf95;border-color:#5fbf7a}.cal-c.n3{background:#c6f432;border-color:#a8d61e;color:#13230a}
+.cal-c.hoje{outline:2px solid var(--beam);outline-offset:1px}.cal-c.sel{box-shadow:0 0 0 3px var(--navy)}
+.cal-c:not(.vazio):hover{filter:brightness(.96)}
+.cal-leg{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:.84rem}.cal-leg span{display:inline-flex;align-items:center;gap:6px}
+.cal-leg i.cal-c{min-height:0;width:14px;height:14px;padding:0;border-radius:4px;display:inline-block;cursor:default}
+.cal-tip{position:absolute;z-index:20;width:290px;background:var(--navy);color:var(--on-navy);border-radius:10px;padding:10px 12px;font-size:.82rem;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none}
+.cal-tip ul{margin:6px 0 0;padding-left:16px;display:flex;flex-direction:column;gap:3px}
+.cal-det{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.cal-det h3{margin:0;font-size:1rem}
+:root[data-theme="dark"] .cal-c.n1{background:#22402c;border-color:#2f5c3e;color:#e7f5ea} :root[data-theme="dark"] .cal-c.n2{background:#4f8f2f;border-color:#5fa83a;color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cal-c.n1{background:#22402c;border-color:#2f5c3e;color:#e7f5ea} :root:not([data-theme="light"]) .cal-c.n2{background:#4f8f2f;border-color:#5fa83a;color:#fff}}
+/* Pizza */
+.pie-ctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.pie-per{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}.pie-per b::first-letter{text-transform:uppercase}
+.pie-wrap{display:flex;gap:24px;flex-wrap:wrap;align-items:center;justify-content:center}
+.pie-svg svg{max-width:100%;height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.15))}
+.pie-leg{flex:1 1 280px;min-width:0}.pie-tot{display:flex;flex-direction:column;margin-bottom:10px}.pie-tot b{font-family:var(--mono);font-size:1.7rem}.pie-tot span{color:var(--muted);font-size:.84rem}
+.pie-leg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.pie-leg li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:.9rem}
+.pie-leg li i{width:14px;height:14px;border-radius:4px}.pie-leg .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pie-leg small{color:var(--muted)}
 /* Pomodoro */
 .pomo-head{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
 .pomo-dots{display:inline-flex;gap:5px}.pomo-dots i{width:11px;height:11px;border-radius:99px;border:2px solid var(--crit);display:inline-block}.pomo-dots i.on{background:var(--crit)}
@@ -265,9 +296,10 @@ dialog.dlg-q{width:min(720px,calc(100% - 20px))}
       <a href="#hoje" data-tab="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Hoje</a>
       <a href="#estudar" data-tab="estudar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Estudar</a>
       <a href="#questoes" data-tab="questoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>Questões</a>
-      <a href="#" id="tabCamocim" class="ext" target="_blank" rel="noopener" hidden title="Abrir o banco de questões Método Camocim (abre em outra aba)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h12v-4"/><path d="M9 8h5M9 11h3"/></svg><span class="lg">Método </span>Camocim<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
+      <a href="https://metodo-camocim.vercel.app" id="tabCamocim" class="ext" target="_blank" rel="noopener" title="Abrir o banco de questões Método Camocim (abre em outra aba)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 2h12v-4"/><path d="M9 8h5M9 11h3"/></svg><span class="lg">Método </span>Camocim<svg class="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
       <a href="#edital" data-tab="edital"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3h8l4 4v14H7z"/><path d="M10 12h6M10 16h6M10 8h2"/></svg>Edital</a>
       <a href="#evolucao" data-tab="evolucao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>Evolução</a>
+      <a href="#calendario" data-tab="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>Calendário</a>
       <a href="#registro" data-tab="registro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Registro</a>
     </nav>
   </div>
@@ -467,6 +499,10 @@ dialog.dlg-q{width:min(720px,calc(100% - 20px))}
   <section class="section" id="tab-evolucao" hidden>
     <div class="kpis" id="kpis"></div>
     <div class="sheet">
+      <div class="sheet-head"><h2>Tempo de estudo</h2><span class="small muted">Por dia, semana, mês, ano, total ou período escolhido</span></div>
+      <div id="pieBox"></div>
+    </div>
+    <div class="sheet">
       <h2>Onde melhorar</h2>
       <ul class="list" id="diag"></ul>
     </div>
@@ -486,6 +522,14 @@ dialog.dlg-q{width:min(720px,calc(100% - 20px))}
     <div class="sheet">
       <h2>Assuntos mais fracos</h2>
       <div id="assFracos"></div>
+    </div>
+  </section>
+
+  <!-- CALENDÁRIO -->
+  <section class="section" id="tab-calendario" hidden>
+    <div class="sheet">
+      <div class="sheet-head"><h2>Jornada de estudos</h2><span class="small muted">Passe o mouse (ou toque) em um dia para ver o que foi estudado</span></div>
+      <div id="calBox" style="position:relative"></div>
     </div>
   </section>
 
@@ -935,7 +979,7 @@ function renderCrono(){
   const p=c.perfil||{};const tot=c.dias.reduce((a,d)=>a+d.blocos.reduce((x,b)=>x+b.min,0),0);const ad=adesaoSemana();
   box.innerHTML=`<div class="sheet-head"><span class="small muted">Gerado em ${fmtData(c.gerado)} · ${fmtH(tot)} por semana · blocos de ${fmtH(p.bloco||50)} · Pomodoro ${POMO().foco}/${POMO().pausa}${ad&&ad.tot?` · cumprido nesta semana: <b>${Math.round(100*ad.ok/ad.tot)}%</b>`:""}</span>
       <div class="row"><button class="sm" id="btnReger" title="Recalcula com seu desempenho atual nas questões">Atualizar com meu desempenho</button><button class="sm ghost" id="btnQuest">Refazer o questionário</button></div></div>
-    <div class="crono-sem">${c.dias.map((d,i)=>`<div class="crono-dia ${i===dowHoje()?"hoje":""}"><h3>${DIAS[i]}${i===dowHoje()?' <span class="pill info">hoje</span>':""}<small>${fmtH(d.blocos.reduce((a,b)=>a+b.min,0))}</small></h3><ul class="list">${listaBlocosHtml(i,null,false)}</ul></div>`).join("")}</div>
+    <div class="crono-sem">${c.dias.map((d,i)=>`<div class="crono-dia ${i===dowHoje()?"hoje":""}"><h3>${DIAS[i]}${i===dowHoje()?' <span class="pill info">hoje</span>':""}<small>${fmtH(d.blocos.reduce((a,b)=>a+b.min,0))}</small></h3><ul class="list">${listaBlocosHtml(i,i<=dowHoje()?addDias(isoDe(semanaInicio()),i):null,false)}</ul></div>`).join("")}</div>
     <details class="crono-dicas" open><summary><b>Dicas para o seu perfil</b></summary><ul>${dicasCrono(p).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>`;
   $("btnQuest").onclick=()=>abrirQuest();
   $("btnReger").onclick=()=>{garantirReal();D.crono=gerarCrono(p);salvar();render();toast("Cronograma atualizado com o seu desempenho.")};
@@ -1012,6 +1056,136 @@ function concluirQuest(){
   if(cron.modo!=="pomo"&&!cron.inicio&&!cron.acum){cron.modo="pomo";pomoZerar();saveCron()}
   salvar();$("dlgQ").close();render();location.hash="edital";setTimeout(()=>{const el=$("cronoSheet");if(el)el.scrollIntoView({behavior:"smooth"})},60);
   toast("Cronograma pronto! O de hoje aparece na aba Hoje.");
+}
+
+
+/* ================= CALENDÁRIO (jornada de estudos) ================= */
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const DSEM=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+let CAL={mes:hoje().slice(0,7),dia:null};
+function diaInfo(data){
+  const ses=D.sessoes.filter(s=>s.data===data),sims=D.simulados.filter(s=>s.data===data);
+  const min=ses.reduce((a,s)=>a+(+s.min||0),0)+sims.reduce((a,s)=>a+(+s.min||0),0);
+  const q=ses.reduce((a,s)=>a+(+s.questoes||0),0)+sims.reduce((a,s)=>a+(+s.total||0),0),ac=ses.reduce((a,s)=>a+(+s.acertos||0),0)+sims.reduce((a,s)=>a+(+s.acertos||0),0);
+  const dow=(new Date(data+"T12:00").getDay()+6)%7;
+  const blocos=D.crono?((D.crono.dias[dow]||{blocos:[]}).blocos.filter(b=>blocoFeito(data,b))):[];
+  return{ses,sims,min,q,ac,blocos,ativ:ses.length+sims.length+blocos.filter(b=>b.tipo==="revdia").length};
+}
+/* intensidade: compara com a meta do dia (cronograma ou horas da semana ÷ 7) */
+function metaDoDia(data){const dow=(new Date(data+"T12:00").getDay()+6)%7;if(D.crono){const m=(D.crono.dias[dow]||{blocos:[]}).blocos.reduce((a,b)=>a+b.min,0);if(m)return m}return Math.max(30,(Number(D.horasSemana)||0)*60/7)}
+function nivelDia(info,data){if(!info.min&&!info.ativ)return 0;const r=info.min/metaDoDia(data);return r>=1?3:r>=.5?2:1}
+const NIVEL_TXT=["Sem registro","Estudo leve","Estudo forte","Meta batida"];
+function ultimoDiaMes(ym){const [y,m]=ym.split("-").map(Number);return new Date(y,m,0).getDate()}
+function tooltipDia(data,info){
+  const linhas=[];
+  info.ses.forEach(s=>{const d=disc(s.disc),a=d&&s.assunto?assunto(s.disc,s.assunto):null;linhas.push(`${d?d.nome:"(disciplina removida)"}${a?" · "+a.nome:""} — ${(TIPOS[s.tipo]||{}).nome||s.tipo}, ${fmtH(+s.min||0)}${+s.questoes?`, ${s.acertos}/${s.questoes} questões`:""}`)});
+  info.sims.forEach(s=>linhas.push(`Simulado: ${s.nome} — ${s.acertos}/${s.total}${s.min?", "+fmtH(s.min):""}`));
+  return linhas;
+}
+function renderCalendario(){
+  const box=$("calBox");if(!box)return;
+  const ym=CAL.mes,[y,m]=ym.split("-").map(Number),n=ultimoDiaMes(ym),H_=hoje();
+  const dias=[];for(let d=1;d<=n;d++){const data=ym+"-"+pad(d);const info=diaInfo(data);dias.push({d,data,info,nv:nivelDia(info,data)})}
+  const estudados=dias.filter(x=>x.nv>0);
+  let melhor=0,cur=0;dias.forEach(x=>{if(x.nv>0){cur++;melhor=Math.max(melhor,cur)}else cur=0});
+  let seqAtual=0;{let dt=H_;if(!diaInfo(dt).min&&!diaInfo(dt).ativ)dt=addDias(dt,-1);while(seqAtual<1000){const i=diaInfo(dt);if(!i.min&&!i.ativ)break;seqAtual++;dt=addDias(dt,-1)}}
+  const totMin=dias.reduce((a,x)=>a+x.info.min,0),totAtiv=estudados.reduce((a,x)=>a+Math.max(1,x.info.ativ),0);
+  const tq=dias.reduce((a,x)=>a+x.info.q,0),ta=dias.reduce((a,x)=>a+x.info.ac,0);
+  const off=(new Date(y,m-1,1).getDay()+6)%7;
+  const cel=[];for(let i=0;i<off;i++)cel.push(`<div class="cal-c vazio"></div>`);
+  dias.forEach(x=>cel.push(`<button type="button" class="cal-c n${x.nv} ${x.data===H_?"hoje":""} ${x.data===CAL.dia?"sel":""} ${x.data>H_?"fut":""}" data-cal="${x.data}" aria-label="${x.d} de ${MESES[m-1]}: ${x.info.min?fmtH(x.info.min):"sem estudo"}"><b>${x.d}</b>${x.info.min?`<small>${fmtH(x.info.min)}</small>`:""}</button>`));
+  const ehMesAtual=ym===H_.slice(0,7);
+  box.innerHTML=`<div class="cal-top"><div class="row"><button class="sm ghost" id="calAnt" aria-label="Mês anterior">‹</button><h3 class="cal-tit">${MESES[m-1]} de ${y}</h3><button class="sm ghost" id="calProx" aria-label="Próximo mês">›</button></div>${ehMesAtual?"":`<button class="sm" id="calHoje">Hoje</button>`}</div>
+    <div class="cal-kpis">
+      <div><span>Dias de estudo</span><b>${estudados.length} ${estudados.length===1?"dia":"dias"}</b></div>
+      <div><span>Melhor sequência no mês</span><b>${melhor} ${melhor===1?"dia":"dias seguidos"}</b></div>
+      <div><span>Tempo de estudo no mês</span><b>${fmtH(totMin)}</b></div>
+      <div><span>Média de atividades por dia</span><b>${estudados.length?(totAtiv/estudados.length).toFixed(1).replace(".",","):"–"}</b></div>
+      <div><span>Questões no mês</span><b>${tq}${tq?` · ${Math.round(100*ta/tq)}%`:""}</b></div>
+      <div><span>Sequência atual</span><b>${seqAtual} ${seqAtual===1?"dia":"dias"}${seqAtual>=3?" 🔥":""}</b></div>
+    </div>
+    <div class="cal-grid">${DSEM.map(d=>`<div class="cal-h">${d}</div>`).join("")}${cel.join("")}</div>
+    <div class="cal-leg">${NIVEL_TXT.map((t,i)=>`<span><i class="cal-c n${i}"></i>${t}</span>`).join("")}<span class="small muted">Comparado com a sua meta do dia (${D.crono?"cronograma":"horas da semana ÷ 7"}).</span></div>
+    <div id="calDet"></div><div class="cal-tip" id="calTip" hidden></div>`;
+  $("calAnt").onclick=()=>{const d=new Date(y,m-2,1);CAL.mes=d.getFullYear()+"-"+pad(d.getMonth()+1);CAL.dia=null;renderCalendario()};
+  $("calProx").onclick=()=>{const d=new Date(y,m,1);CAL.mes=d.getFullYear()+"-"+pad(d.getMonth()+1);CAL.dia=null;renderCalendario()};
+  if($("calHoje"))$("calHoje").onclick=()=>{CAL.mes=H_.slice(0,7);CAL.dia=H_;renderCalendario()};
+  const tip=$("calTip");
+  box.querySelectorAll("[data-cal]").forEach(b=>{
+    b.onclick=()=>{CAL.dia=CAL.dia===b.dataset.cal?null:b.dataset.cal;renderCalendario();if(CAL.dia){const el=$("calDet");el&&el.scrollIntoView({behavior:"smooth",block:"nearest"})}};
+    b.onmouseenter=()=>{if(matchMedia("(hover:none)").matches)return;const data=b.dataset.cal,info=diaInfo(data),l=tooltipDia(data,info);
+      tip.innerHTML=`<b>${fmtData(data)} · ${info.min?fmtH(info.min):"sem estudo"}</b>${l.length?`<ul>${l.slice(0,8).map(t=>`<li>${esc(t)}</li>`).join("")}${l.length>8?`<li>+ ${l.length-8} atividades</li>`:""}</ul>`:`<div class="small">Nenhuma atividade registrada.</div>`}${info.blocos.length?`<div class="small">✓ ${info.blocos.length} ${info.blocos.length===1?"bloco":"blocos"} do cronograma</div>`:""}`;
+      tip.hidden=false;const r=b.getBoundingClientRect(),br=box.getBoundingClientRect();let left=r.left-br.left+r.width/2-140;left=Math.max(0,Math.min(left,br.width-290));tip.style.left=left+"px";tip.style.top=(r.bottom-br.top+6)+"px"};
+    b.onmouseleave=()=>{tip.hidden=true};
+  });
+  if(CAL.dia&&CAL.dia.startsWith(ym)){
+    const info=diaInfo(CAL.dia);
+    $("calDet").innerHTML=`<div class="cal-det"><div class="sheet-head"><h3>${fmtData(CAL.dia)} · ${info.min?fmtH(info.min):"sem estudo"}${info.q?` · ${info.ac}/${info.q} questões (${Math.round(100*info.ac/info.q)}%)`:""}</h3><button class="sm ghost" id="calFecha">Fechar</button></div>
+      ${info.ses.length||info.sims.length||info.blocos.length?`<ul class="list">${info.ses.map(s=>{const d=disc(s.disc),a=d&&s.assunto?assunto(s.disc,s.assunto):null;return`<li class="item" style="--stripe:${(TIPOS[s.tipo]||{}).cor||"var(--line)"}"><div><div class="t">${esc(d?d.nome:"(disciplina removida)")}</div><div class="s">${esc((TIPOS[s.tipo]||{}).nome||s.tipo)} · ${fmtH(+s.min||0)}${a?" · "+esc(a.nome):" · assunto não informado"}${+s.questoes?` · ${s.acertos}/${s.questoes} questões`:""}${s.origem?" · "+esc(s.origem):""}</div></div></li>`}).join("")}
+        ${info.sims.map(s=>`<li class="item" style="--stripe:var(--simu)"><div><div class="t">Simulado: ${esc(s.nome)}</div><div class="s">${s.acertos}/${s.total} (${(100*s.acertos/Math.max(1,s.total)).toFixed(1)}%)${s.min?" · "+fmtH(s.min):""}${s.banca?" · "+esc(s.banca):""}</div></div></li>`).join("")}
+        ${info.blocos.length?`<li class="item ok"><div><div class="t">Cronograma: ${info.blocos.length} ${info.blocos.length===1?"bloco concluído":"blocos concluídos"}</div><div class="s">${info.blocos.map(b=>esc(descBloco(b).t)).join(" · ")}</div></div></li>`:""}</ul>`:`<p class="small muted">Nenhuma atividade registrada neste dia.${CAL.dia<=H_?" Use a aba Registro para lançar um estudo feito fora do cronômetro.":""}</p>`}</div>`;
+    $("calFecha").onclick=()=>{CAL.dia=null;renderCalendario()};
+  }
+}
+
+/* ================= TEMPO DE ESTUDO (gráfico de pizza) ================= */
+const PIE_CORES=["#f5d400","#e74c3c","#8e4b2a","#3498db","#e67e22","#9b59b6","#1abc9c","#ff3fa4","#2ecc71","#34495e","#f39c12","#16a085","#c0392b","#7f8c8d","#2980b9","#d35400","#8e44ad","#27ae60","#bdc3c7","#e84393"];
+let PIE={per:"semana",ref:hoje(),modo:"disc",de:addDias(hoje(),-29),ate:hoje()};
+function periodoPie(){
+  const r=PIE.ref,d=new Date(r+"T12:00");
+  if(PIE.per==="dia")return{de:r,ate:r,txt:fmtData(r)};
+  if(PIE.per==="semana"){const ini=isoDe(semanaInicio(r));const fim=addDias(ini,6);return{de:ini,ate:fim,txt:`${fmtData(ini)} a ${fmtData(fim)}`}}
+  if(PIE.per==="mes"){const ym=r.slice(0,7);return{de:ym+"-01",ate:ym+"-"+pad(ultimoDiaMes(ym)),txt:MESES[d.getMonth()]+" de "+d.getFullYear()}}
+  if(PIE.per==="ano"){const y=r.slice(0,4);return{de:y+"-01-01",ate:y+"-12-31",txt:"Ano de "+y}}
+  if(PIE.per==="total")return{de:"0000-01-01",ate:"9999-12-31",txt:"Todo o período"};
+  const de=PIE.de<=PIE.ate?PIE.de:PIE.ate,ate=PIE.de<=PIE.ate?PIE.ate:PIE.de;return{de,ate,txt:`${fmtData(de)} a ${fmtData(ate)}`};
+}
+function moverPie(k){const d=new Date(PIE.ref+"T12:00");if(PIE.per==="dia")d.setDate(d.getDate()+k);else if(PIE.per==="semana")d.setDate(d.getDate()+7*k);else if(PIE.per==="mes"){d.setDate(1);d.setMonth(d.getMonth()+k)}else if(PIE.per==="ano")d.setFullYear(d.getFullYear()+k);PIE.ref=isoDe(d)}
+function dadosPie(p){
+  const g={};const add=(k,nome,min,ordem)=>{if(!min)return;(g[k]=g[k]||{nome,min:0,ordem}).min+=min};
+  D.sessoes.forEach(s=>{if(s.data<p.de||s.data>p.ate)return;const min=+s.min||0,d=disc(s.disc);
+    if(PIE.modo==="disc")add(s.disc,d?d.nome:"(disciplina removida)",min);
+    else if(PIE.modo==="tipo")add(s.tipo,(TIPOS[s.tipo]||{}).nome||s.tipo,min);
+    else{const a=d&&s.assunto?assunto(s.disc,s.assunto):null;add(s.disc+"|"+(s.assunto||""),(a?a.nome:"Sem assunto")+" — "+(d?d.nome:"?"),min)}});
+  D.simulados.forEach(s=>{if(s.data<p.de||s.data>p.ate)return;add("__sim",PIE.modo==="ass"?"Simulados — prova completa":"Simulados",+s.min||0)});
+  const arr=Object.values(g).sort((a,b)=>b.min-a.min);
+  const tipoCor={"Teoria":"var(--teoria)","Exercícios":"var(--exerc)","Revisão":"var(--rev)","Simulados":"var(--simu)"};
+  arr.forEach((x,i)=>x.cor=PIE.modo==="tipo"&&tipoCor[x.nome]?getComputedStyle(document.documentElement).getPropertyValue(tipoCor[x.nome].slice(4,-1)).trim()||PIE_CORES[i%20]:PIE_CORES[i%PIE_CORES.length]);
+  return arr;
+}
+function pizzaSVG(arr,tam){
+  const tot=arr.reduce((a,x)=>a+x.min,0),R=tam/2,c=R;if(!tot)return"";
+  if(arr.length===1)return`<svg viewBox="0 0 ${tam} ${tam}" width="${tam}" height="${tam}" role="img" aria-label="Gráfico de pizza"><circle cx="${c}" cy="${c}" r="${R-2}" fill="${arr[0].cor}" stroke="#fff" stroke-width="2"/></svg>`;
+  let ang=-Math.PI/2;const fat=arr.map(x=>{const a=2*Math.PI*x.min/tot,x1=c+(R-2)*Math.cos(ang),y1=c+(R-2)*Math.sin(ang);ang+=a;const x2=c+(R-2)*Math.cos(ang),y2=c+(R-2)*Math.sin(ang);
+    return`<path d="M${c},${c} L${x1.toFixed(2)},${y1.toFixed(2)} A${R-2},${R-2} 0 ${a>Math.PI?1:0} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${x.cor}" stroke="#fff" stroke-width="1.5"><title>${esc(x.nome)}: ${fmtH(x.min)} (${(100*x.min/tot).toFixed(1).replace(".",",")}%)</title></path>`});
+  return`<svg viewBox="0 0 ${tam} ${tam}" width="${tam}" height="${tam}" role="img" aria-label="Gráfico de pizza do tempo de estudo">${fat.join("")}</svg>`;
+}
+const fmtHMS=min=>{const s=Math.round(min*60),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${pad(m)}min`:`${m}min`};
+function renderPizza(){
+  const box=$("pieBox");if(!box)return;const p=periodoPie(),arr=dadosPie(p),tot=arr.reduce((a,x)=>a+x.min,0);
+  const navOk=["dia","semana","mes","ano"].includes(PIE.per);
+  box.innerHTML=`<div class="pie-ctl"><div class="seg" role="group" aria-label="Agrupar por">${[["disc","Matérias"],["ass","Assuntos"],["tipo","Tipo de estudo"]].map(([k,t])=>`<button type="button" data-pm="${k}" aria-pressed="${PIE.modo===k}">${t}</button>`).join("")}</div>
+      <div class="seg" role="group" aria-label="Período">${[["dia","Dia"],["semana","Semana"],["mes","Mês"],["ano","Ano"],["total","Total"],["custom","Personalizar"]].map(([k,t])=>`<button type="button" data-pp="${k}" aria-pressed="${PIE.per===k}">${t}</button>`).join("")}</div></div>
+    ${PIE.per==="custom"?`<div class="row"><label>De<input type="date" id="pieDe" value="${PIE.de}"></label><label>Até<input type="date" id="pieAte" value="${PIE.ate}"></label></div>`:""}
+    <div class="pie-per">${navOk?`<button class="sm ghost" id="pieAnt" aria-label="Período anterior">‹</button>`:""}<b>${esc(p.txt)}</b>${navOk?`<button class="sm ghost" id="pieProx" aria-label="Próximo período">›</button>`:""}</div>
+    ${tot?`<div class="pie-wrap"><div class="pie-svg">${pizzaSVG(arr,260)}</div><div class="pie-leg"><div class="pie-tot"><b>${fmtHMS(tot)}</b><span>tempo total · ${esc(p.txt)}</span></div><ul>${arr.map(x=>`<li><i style="background:${x.cor}"></i><span class="nm">${esc(x.nome)}</span><span class="mono">${fmtHMS(x.min)} <small>(${(100*x.min/tot).toFixed(1).replace(".",",")}%)</small></span></li>`).join("")}</ul></div></div>
+      <div class="row"><button class="sm" id="pieBaixar">Baixar imagem para compartilhar</button></div>`:`<div class="empty">Nenhum estudo registrado neste período.</div>`}`;
+  box.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{PIE.modo=b.dataset.pm;renderPizza()});
+  box.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>{PIE.per=b.dataset.pp;if(PIE.per!=="custom")PIE.ref=hoje();renderPizza()});
+  if($("pieAnt"))$("pieAnt").onclick=()=>{moverPie(-1);renderPizza()};
+  if($("pieProx"))$("pieProx").onclick=()=>{moverPie(1);renderPizza()};
+  if($("pieDe")){$("pieDe").onchange=()=>{PIE.de=$("pieDe").value||PIE.de;renderPizza()};$("pieAte").onchange=()=>{PIE.ate=$("pieAte").value||PIE.ate;renderPizza()}}
+  if($("pieBaixar"))$("pieBaixar").onclick=()=>baixarPizza(arr,tot,p);
+}
+/* gera um PNG (1080 px de largura, bom para o Instagram) com a pizza e a legenda */
+function baixarPizza(arr,tot,p){
+  const W=1080,linhas=Math.min(arr.length,14),H=1080+Math.max(0,linhas-8)*60;const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+  g.fillStyle="#0f2a44";g.fillRect(0,0,W,H);g.fillStyle="#ffffff";g.font="bold 54px system-ui,sans-serif";g.fillText("Tempo de estudo",60,100);
+  g.fillStyle="#f5c542";g.font="600 34px system-ui,sans-serif";g.fillText(p.txt+" · "+fmtHMS(tot),60,150);
+  const cx=300,cy=Math.round(H/2)+40,R=230;let a=-Math.PI/2;arr.forEach(x=>{const d=2*Math.PI*x.min/tot;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,R,a,a+d);g.closePath();g.fillStyle=x.cor;g.fill();g.strokeStyle="#0f2a44";g.lineWidth=3;g.stroke();a+=d});
+  g.font="28px system-ui,sans-serif";const y0=cy-Math.round(linhas*58/2)+24;arr.slice(0,14).forEach((x,i)=>{const y=y0+i*58;g.fillStyle=x.cor;g.fillRect(580,y-24,30,30);g.fillStyle="#ffffff";let nm=x.nome;while(g.measureText(nm).width>400&&nm.length>4)nm=nm.slice(0,-2);if(nm!==x.nome)nm=nm.slice(0,-1)+"…";g.font="28px system-ui,sans-serif";g.fillText(nm,624,y);g.fillStyle="#c9d6e3";g.font="22px system-ui,sans-serif";g.fillText(`${fmtHMS(x.min)} (${(100*x.min/tot).toFixed(1).replace(".",",")}%)`,624,y+26);});
+  g.fillStyle="#c9d6e3";g.font="26px system-ui,sans-serif";g.fillText("Farol da Aprovação",60,H-50);
+  const a2=document.createElement("a");a2.download="tempo-de-estudo.png";a2.href=cv.toDataURL("image/png");document.body.appendChild(a2);a2.click();a2.remove();
 }
 
 /* ================= HOJE ================= */
@@ -1359,9 +1533,9 @@ function renderBanner(){
 }
 function render(){
   const dp=diasProva();const ch=$("countChip");ch.hidden=dp===null||dp<0;if(!ch.hidden)ch.innerHTML=`<b>${dp}</b> ${dp===1?"dia":"dias"} para a prova`;
-  renderBanner();renderHoje();renderEstudar();renderCadernos();renderSimulados();renderErros();renderEdital();renderEvolucao();renderRegistro();
+  renderBanner();renderHoje();renderEstudar();renderCadernos();renderSimulados();renderErros();renderEdital();renderEvolucao();renderCalendario();renderPizza();renderRegistro();
 }
-const ABAS=["hoje","estudar","questoes","edital","evolucao","registro"];
+const ABAS=["hoje","estudar","questoes","edital","evolucao","calendario","registro"];
 function rota(){
   const t=ABAS.includes(location.hash.slice(1))?location.hash.slice(1):"hoje";
   document.querySelectorAll("nav.tabs a").forEach(a=>{if(a.dataset.tab===t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -1540,7 +1714,7 @@ function abrirApp(){
   const ch=$("acctChip");ch.hidden=false;ch.innerHTML=esc(iniciais())+"<i></i>";ch.title=(PERFIL&&PERFIL.nome?PERFIL.nome+" · ":"")+(USER.email||"");
   $("contaSheet").hidden=false;
   $("contaInfo").innerHTML=`<b>${esc(PERFIL&&PERFIL.nome||"")}</b>${PERFIL&&PERFIL.nome?" · ":""}${esc(USER.email||"")}${PERFIL&&PERFIL.validade?` <span class="small muted">· acesso até ${fmtData(PERFIL.validade)}</span>`:""}${PERFIL&&PERFIL.role==="admin"?` <span class="pill gold">Professor</span>`:""}`;
-  const cu=safeUrl(CFG.camocimUrl);if(cu){$("contaCamocim").href=cu;$("contaCamocim").hidden=false}
+  const cu=safeUrl(CFG.camocimUrl)||"https://metodo-camocim.vercel.app";$("contaCamocim").href=cu;$("contaCamocim").hidden=false;
   $("backupTxt").textContent="Seus dados ficam salvos na sua conta e neste aparelho. O backup é uma cópia extra, em arquivo. Importar substitui tudo o que está na sua conta. Backups do Método Calango também são aceitos.";
   if(!appAberto){appAberto=true;try{const s=sessionStorage.getItem("fa_sub");if(s)setSub(s)}catch(e){}}
   rota();render();statusNuvem();
@@ -1638,7 +1812,8 @@ async function boot(){
   entrar(sess.user);
 }
 
-{const cuNav=safeUrl(CFG.camocimUrl);if(cuNav){$("tabCamocim").href=cuNav;$("tabCamocim").hidden=false}}
+/* menu do Método Camocim: sempre visível (usa o endereço padrão se o config.js não informar) */
+{const cuNav=safeUrl(CFG.camocimUrl)||"https://metodo-camocim.vercel.app";$("tabCamocim").href=cuNav;$("tabCamocim").hidden=false}
 boot();
 })();
 </script>

@@ -12,7 +12,8 @@ troca de celular ou usa o computador e continua de onde parou.
 | Estudar | Cronômetro livre ou **Pomodoro** (foco/pausa/pausa longa ajustáveis, som, vibração e aviso), por disciplina e assunto; só o tempo de foco entra na sessão; agenda revisões em 1, 7 e 30 dias |
 | Questões | Cadernos linkados (Método Camocim, TecConcursos, Qconcursos), simulados com nota de corte e caderno de erros |
 | Edital | **Meu cronograma**: questionário (prova e fase, tempo por dia, horário, concentração, simulados, peso/nível/dificuldade por matéria) que gera a semana com horários, blocos Pomodoro, revisões diárias, simulado semanal e dicas; botão para recalcular com o desempenho nas questões. Concurso, banca, data da prova, nota de corte, disciplinas com peso e nível, assuntos do edital e plano semanal |
-| Evolução | Onde melhorar, gráfico semana a semana (horas e % de acerto), horas × meta, desempenho por disciplina e assuntos mais fracos |
+| Evolução | **Tempo de estudo** em gráfico de pizza por dia, semana, mês, ano, total ou período personalizado (por matéria, assunto ou tipo), com imagem para compartilhar.  Onde melhorar, gráfico semana a semana (horas e % de acerto), horas × meta, desempenho por disciplina e assuntos mais fracos |
+| Calendário | Jornada do mês: dias coloridos pela intensidade do estudo (leve, forte, meta batida), sequência de dias, tempo e questões do mês; passe o mouse ou toque no dia para ver o que estudou (matéria, assunto, tipo, tempo e questões) |
 | Registro | Sua conta, lançamento manual, histórico e backup |
 
 ## Conta e acesso
