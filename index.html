@@ -1206,7 +1206,7 @@ let QZ=null,qzPasso=0;
 async function abrirQuest(){
   if(anFalhou&&USER){await carregarAnalises();const pm=((D.crono&&D.crono.perfil)||{}).modelo;if(anFalhou&&pm&&!modelo(pm)){toast("Não consegui carregar a análise do concurso. Conecte-se à internet e tente de novo.");return}}
   const p=(D.crono&&D.crono.perfil)||D.perfil||{};
-  QZ={concurso:D.edital.concurso||"",banca:D.edital.banca||"",dataProva:D.edital.dataProva||"",fase:p.fase||"pre",exp:p.exp||"intermediario",
+  QZ={concurso:exemplo?"":D.edital.concurso||"",banca:exemplo?"":D.edital.banca||"",dataProva:exemplo?"":D.edital.dataProva||"",fase:p.fase||"pre",exp:p.exp||"intermediario",
       dias:p.dias?[...p.dias]:[120,120,120,120,120,240,0],turno:p.turno||"noite",inicio:p.inicio||"19:00",conc:String(p.conc||25),
       simulado:p.simulado!==undefined?p.simulado:true,diaSim:p.diaSim!==undefined?p.diaSim:5,gosto:{...(p.gosto||{})},
       discs:[],novas:"",modelo:p.modelo||null,comeco:hoje(),discursiva:p.discursiva!==undefined?p.discursiva:true,lei:p.lei!==undefined?p.lei:true,
@@ -1505,7 +1505,7 @@ function renderCadernos(){
   L.querySelectorAll("[data-lanc]").forEach(b=>b.onclick=()=>{abrirLanc=b.dataset.lanc;renderCadernos();const i=$("lq_"+abrirLanc);i&&i.focus()});
   L.querySelectorAll("[data-lx]").forEach(b=>b.onclick=()=>{abrirLanc=null;renderCadernos()});
   L.querySelectorAll("[data-lok]").forEach(b=>b.onclick=()=>{const id=b.dataset.lok,c=D.cadernos.find(x=>x.id===id);
-    if(exemplo){$("lerr_"+id).textContent="Este é um caderno de exemplo. Use “Começar do zero” no aviso do topo e linke os seus.";return}const q=+$("lq_"+id).value||0,a=+$("la_"+id).value||0,m=+$("lm_"+id).value||0;
+    if(exemplo){$("lerr_"+id).textContent="Este é um caderno de exemplo. Monte o seu plano ou comece sem questionário, no aviso do topo, e depois linke os seus.";return}const q=+$("lq_"+id).value||0,a=+$("la_"+id).value||0,m=+$("lm_"+id).value||0;
     if(q<=0||a<0||a>q){$("lerr_"+id).textContent="Confira as questões feitas e os acertos.";return}
     if(!c.disc){$("lerr_"+id).textContent="Este caderno não tem disciplina. Exclua e cadastre de novo com a disciplina.";return}
     const r=novaSessao({disc:c.disc,assunto:c.assunto,tipo:"exercicio",min:m,questoes:q,acertos:a,origem:c.fonte});if(r){$("lerr_"+id).textContent=r;return}
@@ -1766,8 +1766,8 @@ function mostrarResultado(r,daConta,fim){
 
 /* ================= geral ================= */
 function renderBanner(){
-  $("bannerSlot").innerHTML=exemplo?`<div class="banner" style="margin-bottom:16px"><p><b>Dados de exemplo.</b> O concurso, as disciplinas e os resultados abaixo são ilustrativos, para você ver como o Farol funciona. Comece do zero ou aproveite as disciplinas como ponto de partida.</p><div class="row"><button class="primary" id="bZero">Começar do zero</button><button id="bManter">Manter só as disciplinas</button></div></div>`:"";
-  if(exemplo){$("bZero").onclick=()=>sairDoExemplo(false);$("bManter").onclick=()=>sairDoExemplo(true)}
+  $("bannerSlot").innerHTML=exemplo?`<div class="banner" style="margin-bottom:16px"><p><b>Boas-vindas ao Farol!</b> O que aparece abaixo é só um exemplo. Responda ao questionário (cerca de 3 minutos) e receba o seu plano de estudo${MODELOS().length?`. Já disponível: ${MODELOS().map(m=>esc(m.nome)).join(" e ")}`:""}.</p><div class="row"><button class="primary" id="bPlano">Montar meu plano de estudo</button><button class="ghost" id="bZero">Começar sem questionário</button></div></div>`:"";
+  if(exemplo){$("bPlano").onclick=()=>abrirQuest();$("bZero").onclick=()=>sairDoExemplo(false)}
 }
 function render(){
   const dp=diasProva();const ch=$("countChip");ch.hidden=dp===null||dp<0;if(!ch.hidden)ch.innerHTML=`<b>${dp}</b> ${dp===1?"dia":"dias"} para a prova`;

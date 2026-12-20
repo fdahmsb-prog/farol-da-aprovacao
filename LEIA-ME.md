@@ -1,4 +1,4 @@
-# Farol da Aprovação — controle de estudos para concurso (versão 11)
+# Farol da Aprovação — controle de estudos para concurso (versão 12)
 
 Antigo Método Calango. Funciona no celular e no computador, instala como app e funciona sem internet.
 Desde a versão 6 o aluno entra com a **mesma conta do Método Camocim** e os dados ficam salvos na conta:
