@@ -1,4 +1,4 @@
-# Farol da Aprovação — controle de estudos para concurso (versão 12)
+# Farol da Aprovação — controle de estudos para concurso (versão 13)
 
 Antigo Método Calango. Funciona no celular e no computador, instala como app e funciona sem internet.
 Desde a versão 6 o aluno entra com a **mesma conta do Método Camocim** e os dados ficam salvos na conta:
@@ -26,6 +26,11 @@ No questionário (Edital, **Responder o questionário**), o aluno escolhe **Rece
 - **Reorganizar:** aparece quando dois ou mais blocos ficam para trás e encaixa esses assuntos nos próximos dias.
 - **Atualizar com meu desempenho:** busca de novo os acertos e refaz o plano. O que já foi feito não volta.
 - Se o tempo não der para tudo, o plano começa pela prioridade A e mostra a lista do que ficou de fora.
+
+### Links de questões por assunto
+
+Com a conta de professor (administrador), em **Registro → Links de questões por assunto**, cadastre o link do TecConcursos ou de outro site em cada assunto, um a um ou por planilha.
+O link aparece para todos os alunos nos blocos de questões (Hoje e Edital) e na aba Estudar. Fica na tabela `farol_links` (arquivo `farol-links.sql`); aluno só lê.
 
 ### Onde fica a análise
 

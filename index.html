@@ -269,6 +269,8 @@ details[open] > summary::before{content:"▾ "}
 .crono-vazio p{max-width:75ch;margin-top:0}
 .pri{display:inline-block;min-width:20px;text-align:center;font-size:.72rem;font-weight:700;border-radius:6px;padding:1px 5px;margin-right:6px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
 .pri.A{background:var(--gold-soft);color:var(--gold);border-color:transparent}.pri.B{background:var(--navy-soft);color:var(--navy);border-color:transparent}
+.lk-q{display:inline-block;margin:6px 6px 0 0;padding:3px 10px;border-radius:99px;background:var(--gold-soft);color:var(--gold);font-size:.8rem;font-weight:700;text-decoration:none;max-width:100%}.lk-q:hover{text-decoration:underline}
+.lk-l{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:6px;font-size:.88rem;overflow-wrap:anywhere}.lk-add{margin-top:8px;align-items:flex-end}
 .crono-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.crono-nav b{flex:1 1 180px}
 .crono-dia.passou{opacity:.72}
 .plano-det{margin-top:12px}.plano-det summary{cursor:pointer}.plano-det ul{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}.plano-det .tbl{margin-top:8px}
@@ -359,6 +361,7 @@ dialog.dlg-q{width:min(880px,94vw);max-width:94vw}dialog.dlg-q .dlg{max-width:no
           <button class="ghost" id="btnSkip" hidden>Pular</button>
           <button class="ghost" id="btnReset">Zerar</button>
         </div>
+        <div id="cLinks"></div>
         <div class="savebox" id="saveBox" hidden>
           <h3>Salvar esta sessão</h3>
           <div class="row">
@@ -547,6 +550,11 @@ dialog.dlg-q{width:min(880px,94vw);max-width:94vw}dialog.dlg-q .dlg{max-width:no
       <p class="small muted" style="max-width:72ch;margin:0">Seus dados ficam salvos na sua conta: entre com o mesmo e-mail em outro celular ou no computador e continue de onde parou. É a mesma conta do Método Camocim.</p>
       <div class="row"><a class="btn" id="contaCamocim" target="_blank" rel="noopener" hidden>Abrir o Método Camocim</a><button id="btnSyncAgora">Atualizar agora</button><button class="ghost" id="btnSair">Sair da conta</button></div>
     </div>
+    <div class="sheet" id="linksSheet" hidden>
+      <div class="sheet-head"><h2>Links de questões por assunto</h2><span class="pill gold">Professor</span></div>
+      <p class="small muted" style="max-width:78ch;margin:0">Cole o link do caderno do TecConcursos (ou de outro site). Ele aparece para todos os alunos nos exercícios daquele assunto, nas abas Hoje, Estudar e Edital.</p>
+      <div id="linksBox"></div>
+    </div>
     <div class="sheet">
       <h2>Lançar sessão manualmente</h2>
       <div class="row">
@@ -580,7 +588,7 @@ dialog.dlg-q{width:min(880px,94vw);max-width:94vw}dialog.dlg-q .dlg{max-width:no
         <button class="ghost" id="btnImportCancel">Cancelar</button>
       </div>
     </div>
-    <p class="status"><span id="storeStatus"></span> · Versão 7.1 (17/12/2026)</p>
+    <p class="status"><span id="storeStatus"></span> · Versão 13 (20/12/2026)</p>
   </section>
 </main>
 
@@ -777,12 +785,13 @@ $("btnSave").onclick=()=>{
   cron.inicio=null;cron.acum=0;pomoZerar();saveCron();$("saveBox").hidden=true;render();toast(cron.tipo==="teoria"&&$("sRev").checked?"Sessão salva e revisões agendadas.":"Sessão salva.");renderEstudar();
 };
 $("cDisc").onchange=e=>{cron.disc=e.target.value;cron.assunto="";saveCron();renderEstudar()};
-$("cAss").onchange=e=>{cron.assunto=e.target.value;saveCron()};
+$("cAss").onchange=e=>{cron.assunto=e.target.value;saveCron();renderEstudar()};
 
 function renderEstudar(){
   if(!disc(cron.disc))cron.disc=D.disciplinas[0]?D.disciplinas[0].id:null;
   optsDisc($("cDisc"),cron.disc);optsAss($("cAss"),cron.disc,cron.assunto);
   $("cDisc").disabled=$("cAss").disabled=!!cron.inicio;
+  {const l=linksDe(cron.disc,cron.assunto);$("cLinks").innerHTML=l.length?`<div class="inline-form"><b>Questões ${cron.assunto?"deste assunto":"desta matéria"}</b><div>${linksHtml(l)}</div><span class="small muted">Inicie o cronômetro e abra o link. Na volta, clique em Concluir e informe quantas fez e quantas acertou: isso ajusta o seu plano.</span></div>`:""}
   const p=plano()[cron.disc],st=stats()[cron.disc];
   $("cTipos").innerHTML=Object.entries(TIPOS).map(([k,t])=>`<button type="button" style="--tc:${t.cor}" data-tipo="${k}" aria-pressed="${cron.tipo===k}" ${cron.inicio?"disabled":""}>${t.nome}<small>${p?fmtH(st.sem[k])+" / "+fmtH(p[k]):"—"}</small></button>`).join("");
   $("cTipos").querySelectorAll("button").forEach(b=>b.onclick=()=>{cron.tipo=b.dataset.tipo;saveCron();renderEstudar()});
@@ -921,6 +930,64 @@ function gerarSemana(p){
   dias.forEach(d=>{const ord={revdia:0,teoria:1,exercicio:1,revisao:1,simulado:2,correcao:3};d.blocos.sort((a,b)=>ord[a.tipo]-ord[b.tipo])});
   return{gerado:hoje(),perfil:p,dias:dias.map(d=>({blocos:d.blocos}))};
 }
+/* ================= LINKS DE QUESTÕES POR ASSUNTO (tabela farol_links) =================
+   O professor cadastra em Registro; o link aparece para todos os alunos nos exercícios do assunto.
+   Assunto vazio = link da matéria inteira, usado quando o assunto não tem link próprio. */
+let LINKS=[];
+async function carregarLinks(){
+  if(!USER)return;const ch="fa_links_"+USER.id,g=LS(ch);if(!LINKS.length&&Array.isArray(g))LINKS=g;
+  if(!sb||offline||navigator.onLine===false)return;
+  try{const out=[];for(let i=0;i<20;i++){const {data,error}=await Promise.race([sb.from("farol_links").select("id,disciplina,assunto,url,titulo").order("criado_em").order("id").range(i*1000,i*1000+999),new Promise((_,n)=>setTimeout(()=>n(new Error("tempo")),10000))]);if(error)throw error;out.push(...(data||[]));if((data||[]).length<1000)break}
+    LINKS=out.filter(l=>/^https:\/\//i.test(l.url));LS(ch,LINKS);return true}catch(e){return false}
+}
+/* a mesma matéria pode ter nomes diferentes em cada concurso (ex.: Contabilidade Geral) */
+function nomesMateria(nome){const n=norm(nome),s=new Set([n]);ANALISES.forEach(m=>m.disciplinas.forEach(d=>{const t=[d.nome,...(d.alias||[])].map(norm);if(t.includes(n))t.forEach(x=>s.add(x))}));return s}
+function linksPara(materia,ass,soProprios){if(!LINKS.length||!materia)return[];const s=nomesMateria(materia),l=LINKS.filter(x=>s.has(norm(x.disciplina))),a=norm(ass);
+  const p=a?l.filter(x=>norm(x.assunto)===a):[];return p.length||soProprios?p:l.filter(x=>!norm(x.assunto))}
+const linksDe=(dId,aId)=>{const d=disc(dId);return d?linksPara(d.nome,nomeAss(dId,aId)):[]};
+function fonteLink(u){let h="";try{h=new URL(u).hostname.replace(/^www\./,"")}catch(e){}return/tecconcursos/.test(h)?"TecConcursos":/qconcursos/.test(h)?"Qconcursos":/metodo-camocim/.test(h)?"Método Camocim":h||"site de questões"}
+function linksHtml(l,bId){return l.slice(0,6).map(x=>`<a class="lk-q" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer" ${bId?`data-lkb="${esc(bId)}"`:""} title="Abre em outra aba">${esc(x.titulo||"Questões no "+fonteLink(x.url))} ↗</a>`).join("")}
+
+/* ---------- cadastro (só o professor) ---------- */
+const LK={mod:null,mat:null,tudo:false};
+const ehProf=()=>!!(PERFIL&&PERFIL.role==="admin"&&sb);
+function lerColagem(txt){// colunas: matéria, assunto, link, título (tabulação, como a planilha copia; ou ponto e vírgula)
+  const ok=[],ruins=[];txt.split(/\r?\n/).forEach((l,i)=>{if(!l.trim())return;const sep=l.includes("\t")?"\t":";";const c=l.split(sep).map(x=>x.trim().replace(/^"(.*)"$/,"$1"));
+    const k=c.findIndex(x=>/^https?:\/\//i.test(x));if(k<0){if(i&&c[0])ruins.sem=(ruins.sem||0)+1;return}
+    if(k<1||!c[0]||!/^https:\/\/\S+$/i.test(c[k])){ruins.push(i+1);return}
+    ok.push({disciplina:c[0].slice(0,150),assunto:k>=2?c[1].slice(0,200):"",url:c[k],titulo:(c[k+1]||"").slice(0,120)})});
+  return{ok,ruins,sem:ruins.sem||0}}
+async function gravarLinks(lista){
+  const ja=new Set(LINKS.map(x=>norm(x.disciplina)+"|"+norm(x.assunto)+"|"+x.url));const novos=lista.filter(x=>{const k=norm(x.disciplina)+"|"+norm(x.assunto)+"|"+x.url;if(ja.has(k))return false;ja.add(k);return true});
+  for(let i=0;i<novos.length;i+=200){const {error}=await sb.from("farol_links").insert(novos.slice(i,i+200));if(error){await carregarLinks();throw error}}
+  await carregarLinks();return{novos:novos.length,rep:lista.length-novos.length}}
+const erroLink=e=>/farol_links/.test(String(e&&e.message))&&/(exist|schema cache|find)/i.test(String(e&&e.message))?"A tabela de links ainda não existe. Rode o farol-links.sql no Supabase.":"Não consegui salvar. Confira a internet e tente de novo.";
+function renderLinks(){
+  const sh=$("linksSheet");if(!sh)return;sh.hidden=!ehProf();if(sh.hidden)return;
+  const ms=ANALISES,M=ms.find(m=>m.id===LK.mod)||ms[0]||null;LK.mod=M?M.id:null;const box=$("linksBox");
+  const mats=M?M.disciplinas:D.disciplinas.map(d=>({nome:d.nome,assuntos:d.assuntos}));
+  const mat=mats.find(d=>d.nome===LK.mat)||mats[0];if(!mat){box.innerHTML=`<p class="small muted">Nenhuma matéria cadastrada.</p>`;return}LK.mat=mat.nome;
+  const tem=(d,a)=>linksPara(d.nome,a.nome,true).length>0;const tot=mats.reduce((x,d)=>x+d.assuntos.length,0),feitos=mats.reduce((x,d)=>x+d.assuntos.filter(a=>tem(d,a)).length,0);
+  const linha=(nome,pri,k)=>{const l=nome?linksPara(mat.nome,nome,true):linksPara(mat.nome,"");return`<li class="item ${l.length?"ok":"info"}"><div style="flex:1"><div class="t">${pri?`<span class="pri ${esc(pri)}">${esc(pri)}</span>`:""}${nome?esc(nome):"Matéria inteira"}</div>${nome?"":`<div class="s">Aparece quando o assunto não tem link próprio.</div>`}
+      ${l.map(x=>`<div class="lk-l"><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(x.titulo||"Questões no "+fonteLink(x.url))} ↗</a><button class="sm ghost" data-lkdel="${esc(x.id)}">Remover</button></div>`).join("")}
+      <div class="row lk-add"><label style="flex:3 1 220px">Link<input type="url" id="lkU${k}" placeholder="https://www.tecconcursos.com.br/…"></label><label style="flex:2 1 150px">Título (opcional)<input id="lkT${k}" maxlength="120" placeholder="ex.: 40 questões FGV"></label><button class="sm primary" data-lkadd="${k}">Salvar</button></div></div></li>`};
+  const nomes=["",...mat.assuntos.map(a=>a.nome)];
+  box.innerHTML=`<div class="row">${ms.length?`<label style="flex:2 1 240px">Concurso<select id="lkMod">${ms.map(m=>`<option value="${esc(m.id)}" ${m===M?"selected":""}>${esc(m.nome)}</option>`).join("")}</select></label>`:""}<label style="flex:2 1 240px">Matéria<select id="lkMat">${mats.map(d=>`<option value="${esc(d.nome)}" ${d===mat?"selected":""}>${esc(d.nome)} (${d.assuntos.filter(a=>tem(d,a)).length}/${d.assuntos.length})</option>`).join("")}</select></label></div>
+    <p class="small" style="margin:8px 0"><b>${feitos} de ${tot}</b> assuntos deste concurso já têm link. O link vale para todos os concursos que têm o mesmo assunto.</p>
+    <ul class="list">${nomes.map((n,i)=>linha(n,i?mat.assuntos[i-1].pri:"",i)).join("")}</ul>
+    <details class="plano-det"><summary><b>Cadastrar vários de uma vez, por planilha</b></summary><ol class="small" style="margin:8px 0;padding-left:20px"><li>Clique em <b>Copiar lista</b> e cole no Excel ou no Google Planilhas.</li><li>Preencha as colunas Link e, se quiser, Título. Para mais de um link no mesmo assunto, repita a linha.</li><li>Copie a planilha preenchida, cole no campo abaixo e clique em <b>Importar</b>. Linhas sem link são ignoradas.</li></ol>
+      <div class="row"><button class="sm" id="lkCopiar">Copiar lista (${tot} assuntos)</button></div><label>Planilha preenchida<textarea id="lkLote" rows="5" placeholder="Matéria⇥Assunto⇥Link⇥Título"></textarea></label><div class="row"><button class="sm primary" id="lkImp">Importar</button><span class="small" id="lkMsg"></span></div></details>`;
+  if($("lkMod"))$("lkMod").onchange=e=>{LK.mod=e.target.value;renderLinks()};$("lkMat").onchange=e=>{LK.mat=e.target.value;renderLinks()};
+  const ocupado=async(b,f)=>{b.disabled=true;try{await f()}catch(e){toast(erroLink(e))}b.disabled=false};
+  box.querySelectorAll("[data-lkadd]").forEach(b=>b.onclick=()=>{const k=+b.dataset.lkadd,u=$("lkU"+k).value.trim();if(!/^https:\/\/\S+\.\S+$/i.test(u)){toast("Cole o endereço completo, começando com https://");$("lkU"+k).focus();return}
+    ocupado(b,async()=>{const r=await gravarLinks([{disciplina:mat.nome,assunto:nomes[k],url:u,titulo:$("lkT"+k).value.trim()}]);render();toast(r.novos?"Link salvo. Já aparece para os alunos.":"Esse link já estava cadastrado.")})});
+  box.querySelectorAll("[data-lkdel]").forEach(b=>b.onclick=()=>armar(b,"Confirmar",()=>ocupado(b,async()=>{const {error}=await sb.from("farol_links").delete().eq("id",b.dataset.lkdel);if(error)throw error;await carregarLinks();render();toast("Link removido.")})));
+  $("lkCopiar").onclick=async()=>{const t=["Matéria\tAssunto\tLink\tTítulo",...mats.flatMap(d=>d.assuntos.map(a=>{const l=linksPara(d.nome,a.nome,true)[0];return[d.nome,a.nome,l?l.url:"",l?l.titulo:""].join("\t")}))].join("\n");try{await navigator.clipboard.writeText(t);toast("Lista copiada. Cole na planilha.")}catch(e){$("lkLote").value=t;$("lkLote").select();toast("Não consegui copiar sozinho: a lista está no campo, use Ctrl+C.")}};
+  $("lkImp").onclick=e=>{const r=lerColagem($("lkLote").value);if(!r.ok.length){$("lkMsg").textContent=r.ruins.length?"Nenhum link válido. Confira as linhas "+r.ruins.slice(0,10).join(", ")+".":"Nenhuma linha com link.";return}
+    const desc=r.ok.filter(x=>x.assunto&&!ANALISES.concat([{disciplinas:D.disciplinas}]).some(m=>m.disciplinas.some(d=>nomesMateria(d.nome).has(norm(x.disciplina))&&d.assuntos.some(a=>norm(a.nome)===norm(x.assunto)))));
+    ocupado(e.currentTarget,async()=>{const z=await gravarLinks(r.ok.filter(x=>!desc.includes(x)));render();$("lkMsg").textContent=`${z.novos} ${z.novos===1?"link novo":"links novos"}${z.rep?`, ${z.rep} já existiam`:""}${r.ruins.length?`. Linhas com problema: ${r.ruins.slice(0,10).join(", ")}`:""}${desc.length?`. Não importei, porque o nome do assunto é diferente do que está no plano: ${desc.slice(0,3).map(x=>x.assunto).join("; ")}${desc.length>3?"…":""}`:""}.`;const dt=$("lkMsg").closest("details");if(dt)dt.open=true})};
+}
+
 /* ---------- análises de concursos (tabela farol_analises) e plano dia a dia ----------
    As análises só chegam para quem entrou e tem acesso ativo: quem decide é o banco (farol-analises.sql).
    D.crono.datas = {"2026-12-21":[blocos]}: plano com assunto definido, até a véspera da prova.
@@ -1127,11 +1194,13 @@ function iniciarBloco(b){
 function listaBlocosHtml(bl,data,comAcoes){
   const hs=horarios(bl);
   if(!bl.length)return`<li class="item ok"><div><div class="t">Dia livre</div><div class="s">Descanso também faz parte do plano.</div></div></li>`;
-  return bl.map((b,k)=>{const x=descBloco(b),f=data&&blocoFeito(data,b);return`<li class="item crono-b ${f?"ok":""}" style="--tc:${(TIPOS_CRONO[b.tipo]||{}).cor}"><div><div class="t">${f?"✓ ":""}${x.pri?`<span class="pri ${x.pri}" title="Prioridade ${x.pri}">${x.pri}</span>`:""}${esc(x.t)}</div><div class="s"><span class="mono">${hm(hs[k].ini)}–${hm(hs[k].fim)}</span> · ${fmtH(b.min)} · ${esc(x.s)}</div></div>${comAcoes&&b.tipo!=="vespera"?`<div class="acts">${f?`<button class="sm ghost" data-bdes="${b.id}">Desfazer</button>`:`<button class="sm primary" data-bgo="${b.id}">Iniciar</button><button class="sm" data-bok="${b.id}" title="Marcar como feito">Feito</button>`}</div>`:""}</li>`}).join("");
+  return bl.map((b,k)=>{const x=descBloco(b),f=data&&blocoFeito(data,b);const lk=["exercicio","final"].includes(b.tipo)?linksHtml(linksDe(b.disc,b.ass||""),comAcoes&&!f?b.id:""):"";return`<li class="item crono-b ${f?"ok":""}" style="--tc:${(TIPOS_CRONO[b.tipo]||{}).cor}"><div><div class="t">${f?"✓ ":""}${x.pri?`<span class="pri ${x.pri}" title="Prioridade ${x.pri}">${x.pri}</span>`:""}${esc(x.t)}</div><div class="s"><span class="mono">${hm(hs[k].ini)}–${hm(hs[k].fim)}</span> · ${fmtH(b.min)} · ${esc(x.s)}</div>${lk}</div>${comAcoes&&b.tipo!=="vespera"?`<div class="acts">${f?`<button class="sm ghost" data-bdes="${b.id}">Desfazer</button>`:`<button class="sm primary" data-bgo="${b.id}">Iniciar</button><button class="sm" data-bok="${b.id}" title="Marcar como feito">Feito</button>`}</div>`:""}</li>`}).join("");
 }
 function ligarBlocos(el,bl,data){
   const ach=id=>bl.find(b=>b.id===id);
   el.querySelectorAll("[data-bgo]").forEach(b=>b.onclick=()=>iniciarBloco(ach(b.dataset.bgo)));
+  // abriu o link do bloco: deixa a aba Estudar pronta para contar o tempo e lançar os acertos
+  el.querySelectorAll("[data-lkb]").forEach(a=>a.addEventListener("click",()=>{if(!cron.inicio)setTimeout(()=>iniciarBloco(ach(a.dataset.lkb)),0)}));
   el.querySelectorAll("[data-bok]").forEach(b=>b.onclick=()=>{marcarBloco(data,b.dataset.bok,true);const u=concluirParte(ach(b.dataset.bok),data);render();toast(u?"Assunto concluído. Revisões agendadas para 1, 7 e 30 dias.":"Bloco concluído.")});
   el.querySelectorAll("[data-bdes]").forEach(b=>b.onclick=()=>{marcarBloco(data,b.dataset.bdes,false);render()});
 }
@@ -1592,7 +1661,7 @@ function renderEdital(){
   const d=disc(assAberto);
   if(!d){$("assPanel").innerHTML="";return}
   $("assPanel").innerHTML=`<div class="assuntos"><div class="sheet-head"><b>Assuntos de ${esc(d.nome)}</b><span class="small muted">Toque no estado para alternar: pendente → estudado → revisado</span></div>
-    <div class="chips">${d.assuntos.map(a=>`<span class="chip ${a.status||"pendente"}"><span title="${esc(a.nome+(a.foco?" — "+a.foco:""))}">${a.pri?`<span class="pri ${esc(a.pri)}">${esc(a.pri)}</span>`:""}${esc(a.nome)}</span><button class="st" data-st="${a.id}">${a.status||"pendente"}</button><button class="x" data-ax="${a.id}" aria-label="Remover ${esc(a.nome)}">✕</button></span>`).join("")||`<span class="small muted">Nenhum assunto ainda.</span>`}</div>
+    <div class="chips">${d.assuntos.map(a=>`<span class="chip ${a.status||"pendente"}"><span title="${esc(a.nome+(a.foco?" — "+a.foco:""))}">${a.pri?`<span class="pri ${esc(a.pri)}">${esc(a.pri)}</span>`:""}${esc(a.nome)}</span>${linksPara(d.nome,a.nome,true).slice(0,1).map(l=>`<a class="lk-q" style="margin:0" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener noreferrer" title="${esc(l.titulo||"Questões no "+fonteLink(l.url))}" aria-label="Abrir questões">↗</a>`).join("")}<button class="st" data-st="${a.id}">${a.status||"pendente"}</button><button class="x" data-ax="${a.id}" aria-label="Remover ${esc(a.nome)}">✕</button></span>`).join("")||`<span class="small muted">Nenhum assunto ainda.</span>`}</div>
     <label for="assNovo">Adicionar assuntos (cole a lista do edital: um por linha ou separados por ponto e vírgula)<textarea id="assNovo" rows="3" placeholder="Fato gerador; Base de cálculo; Substituição tributária"></textarea></label>
     <div class="row"><button class="primary sm" id="btnAssAdd">Adicionar</button></div></div>`;
   $("btnAssAdd").onclick=()=>{const itens=$("assNovo").value.split(/[\n;]+/).map(s=>s.replace(/^\s*[\d.\-–)]+\s*/,"").trim()).filter(Boolean);if(!itens.length)return;garantirReal();const dd=disc(assAberto);const ex=new Set(dd.assuntos.map(a=>norm(a.nome)));itens.forEach(n=>{if(!ex.has(norm(n))){dd.assuntos.push({id:uid(),nome:n.slice(0,120),status:"pendente"});ex.add(norm(n))}});salvar();render();toast(itens.length+(itens.length===1?" assunto adicionado.":" assuntos adicionados."))};
@@ -1663,6 +1732,7 @@ function renderEvolucao(){
 /* ================= REGISTRO ================= */
 let filtro="";
 function renderRegistro(){
+  {const at=document.activeElement;if(!(at&&/INPUT|TEXTAREA/.test(at.tagName)&&at.value&&$("linksBox").contains(at)))renderLinks()}// não apaga o que o professor está digitando
   optsDisc($("rDisc"),$("rDisc").value);optsAss($("rAss"),$("rDisc").value,$("rAss").value);
   optsDisc($("fDisc"),filtro,"Todas as disciplinas");
   if(!$("rData").value)$("rData").value=hoje();
@@ -1919,9 +1989,9 @@ async function entrar(user){
     if(u&&u.id===user.id&&acessoOk(u.perfil)){perfil=u.perfil;offline=true}
     else{gate(`<h1>Sem conexão</h1><p>Não consegui falar com o servidor. Verifique a internet e tente de novo.</p><div class="row"><button class="primary" id="tnDe">Tentar de novo</button><button class="ghost" id="tnSair">Sair</button></div>`);$("tnDe").onclick=()=>entrar(user);$("tnSair").onclick=sair;return}}
   PERFIL=perfil;
-  if(!acessoOk(PERFIL)){LS("fa_ultimo_usuario",null);try{localStorage.removeItem("fa_analises_"+user.id)}catch(e){}return telaAguardando()}
+  if(!acessoOk(PERFIL)){LS("fa_ultimo_usuario",null);try{localStorage.removeItem("fa_analises_"+user.id);localStorage.removeItem("fa_links_"+user.id)}catch(e){}return telaAguardando()}
   LS("fa_ultimo_usuario",{id:user.id,email:user.email,perfil:PERFIL});
-  const [ok]=await Promise.all([carregarDaConta(),carregarAnalises()]);if(!ok)return;
+  const [ok]=await Promise.all([carregarDaConta(),carregarAnalises(),carregarLinks()]);if(!ok)return;
   abrirApp();
 }
 async function carregarDaConta(){
@@ -1992,7 +2062,7 @@ async function reconectar(){
   if(!sb){await carregarSupabase();if(!window.supabase)return;sb=criarCliente()}
   let s=null;try{const r=await sb.auth.getSession();s=r.data.session}catch(e){}
   if(!s||s.user.id!==USER.id)return;
-  offline=false;statusNuvem();if(anFalhou)carregarAnalises().then(()=>{if(!anFalhou)renderCrono()});
+  offline=false;statusNuvem();carregarLinks().then(ok=>{if(ok){renderHoje();renderEstudar();renderCrono()}});if(anFalhou)carregarAnalises().then(()=>{if(!anFalhou)renderCrono()});
   if(SYNC.pendente)enviarNuvem();else puxarSeMudou();
   buscarEventos();
 }
@@ -2004,7 +2074,7 @@ async function sair(){
   if(USER&&SYNC.pendente&&!offline){await enviarNuvem()}
   if(USER&&SYNC.pendente){const b=$("btnSair");if(b&&!b.dataset.forcar){b.dataset.forcar="1";b.textContent="Sair mesmo assim (perde o que não foi salvo)";b.classList.add("danger");toast("Há mudanças que ainda não foram para a sua conta. Conecte-se à internet antes de sair.");return}}
   try{await sb.auth.signOut()}catch(e){}
-  if(USER){["fa_analises_"+USER.id,"fa_dados_"+USER.id,"fa_sync_"+USER.id,"fa_ev_ok_"+USER.id,"fa_ev_pend_"+USER.id].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
+  if(USER){["fa_analises_"+USER.id,"fa_links_"+USER.id,"fa_dados_"+USER.id,"fa_sync_"+USER.id,"fa_ev_ok_"+USER.id,"fa_ev_pend_"+USER.id].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
   LS("fa_ultimo_usuario",null);
   location.replace(location.pathname);
 }
@@ -2023,7 +2093,7 @@ async function carregarSupabase(){
 function criarCliente(){return window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})}
 function abrirSemServidor(){
   const u=LS("fa_ultimo_usuario");
-  if(u&&acessoOk(u.perfil)&&LS("fa_dados_"+u.id)){USER={id:u.id,email:u.email};PERFIL=u.perfil;offline=true;const st=LS("fa_sync_"+u.id)||{};SYNC.remoto=st.remoto||null;SYNC.pendente=!!st.pendente;D=completar(LS(chaveDados()));exemplo=false;const ga=LS("fa_analises_"+u.id);ANALISES=Array.isArray(ga)?ga:[];anFalhou=true;abrirApp();return true}
+  if(u&&acessoOk(u.perfil)&&LS("fa_dados_"+u.id)){USER={id:u.id,email:u.email};PERFIL=u.perfil;offline=true;const st=LS("fa_sync_"+u.id)||{};SYNC.remoto=st.remoto||null;SYNC.pendente=!!st.pendente;D=completar(LS(chaveDados()));exemplo=false;const ga=LS("fa_analises_"+u.id);ANALISES=Array.isArray(ga)?ga:[];anFalhou=true;const gl=LS("fa_links_"+u.id);LINKS=Array.isArray(gl)?gl:[];abrirApp();return true}
   return false;
 }
 function modoLocal(){
