@@ -1,4 +1,4 @@
-# Farol da Aprovação — controle de estudos para concurso (versão 10)
+# Farol da Aprovação — controle de estudos para concurso (versão 11)
 
 Antigo Método Calango. Funciona no celular e no computador, instala como app e funciona sem internet.
 Desde a versão 6 o aluno entra com a **mesma conta do Método Camocim** e os dados ficam salvos na conta:
@@ -18,9 +18,9 @@ troca de celular ou usa o computador e continua de onde parou.
 
 ## Plano de estudo por concurso (novo na versão 9)
 
-No questionário (Edital, **Responder o questionário**), o aluno escolhe **Receita Federal 2026: Auditor-Fiscal** ou **Outro concurso**.
+No questionário (Edital, **Responder o questionário**), o aluno escolhe **Receita Federal 2026: Auditor-Fiscal**, **Receita Federal 2026: Analista-Tributário** ou **Outro concurso**.
 
-- **Receita Federal 2026:** o Farol cria as 15 matérias e os 116 assuntos do edital e monta o plano **dia a dia até a véspera da prova**, com o assunto de cada bloco.
+- **Receita Federal 2026:** o Farol cria as matérias e os assuntos do edital (Auditor: 15 e 116; Analista: 12 e 89) e monta o plano **dia a dia até a véspera da prova**, com o assunto de cada bloco.
   Junta três coisas: as respostas do questionário (tempo, nível, dificuldade), a análise do concurso (tabela `farol_analises`) e os acertos do aluno no Método Camocim e no Farol.
 - **Outro concurso:** continua o cronograma semanal de antes.
 - **Reorganizar:** aparece quando dois ou mais blocos ficam para trás e encaixa esses assuntos nos próximos dias.
@@ -34,7 +34,7 @@ Na tabela `farol_analises`, no Supabase. O banco só entrega a análise a quem e
 
 ### Incluir outro concurso
 
-Rode no SQL Editor um arquivo como o `farol-analises.sql`, com outro `id` e os dados do novo edital (prova, matérias, pontos e assuntos com `pri` A, B ou C).
+Rode no SQL Editor um arquivo como o `farol-analises-auditor-e-analista.sql`, com outro `id` e os dados do novo edital (prova, matérias, pontos e assuntos com `pri` A, B ou C).
 Para tirar um concurso do questionário: `update public.farol_analises set ativo = false where id = '...';`
 Os concursos com prova já realizada somem sozinhos do questionário.
 

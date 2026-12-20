@@ -948,13 +948,15 @@ async function buscarCamocim(M){
   const ler=async()=>{
     const {data,error}=await sb.from("estado").select("answers:dados->answers").eq("user_id",USER.id).maybeSingle();if(error)throw error;
     const ans=(data&&data.answers)||{},ids=Object.keys(ans).filter(i=>/^[0-9a-f-]{36}$/i.test(i)&&Array.isArray(ans[i])&&ans[i].length);
-    const out={em:hoje(),total:0,disc:{},ass:{}};
+    const out={em:hoje(),modelo:M.id,total:0,disc:{},ass:{}};
     const mapa={};M.disciplinas.forEach(d=>[d.nome,...(d.alias||[])].forEach(a=>mapa[norm(a)]=d));
+    // matéria que reúne duas do plano: o assunto decide (regras com assunto vêm antes da regra geral)
+    const outras=M.disciplinas.flatMap(d=>(d.outra||[]).map(o=>({d,n:norm(o.disciplina),re:o.assunto?new RegExp(o.assunto,"i"):null}))).sort((a,b)=>(a.re?0:1)-(b.re?0:1));
     const lotes=[];for(let i=0;i<ids.length;i+=100)lotes.push(ids.slice(i,i+100));
     for(let i=0;i<lotes.length;i+=4){
       const rs=await Promise.all(lotes.slice(i,i+4).map(l=>sb.from("questoes").select("id,disciplina:dados->>disciplina,assunto:dados->>assunto,orgao:dados->>orgao").in("id",l)));
       rs.forEach(r=>{if(r.error)throw r.error;(r.data||[]).forEach(q=>{
-        const d=mapa[norm(q.disciplina)];if(!d)return;
+        const nd=norm(q.disciplina),o=outras.find(o=>o.n===nd&&(!o.re||o.re.test(norm(q.assunto))));const d=o?o.d:mapa[nd];if(!d)return;
         if(d.soOrgao&&norm(q.disciplina)===norm("Legislação Tributária")&&!norm(q.orgao).startsWith(norm(d.soOrgao))&&norm(q.orgao))return;
         const u=ans[q.id][ans[q.id].length-1],ok=u&&u.ok?1:0;out.total++;
         const k=norm(d.nome),x=out.disc[k]=out.disc[k]||{q:0,a:0};x.q++;x.a+=ok;
@@ -973,9 +975,11 @@ function aplicarModelo(M,escolhas){
     const e=escolhas.find(x=>x.nome===md.nome)||{};
     let d=D.disciplinas.find(x=>x.id===e.id)||discPorNome(md.nome,md.alias);
     if(!d||usados.has(d.id))d={id:uid(),nome:md.nome,assuntos:[]};
+    else if(ANALISES.some(m=>m.disciplinas.some(x=>norm(x.nome)===norm(d.nome))))d.nome=md.nome;// veio de outro plano pronto
     usados.add(d.id);d.peso=md.pontos;delete d.pesoAntes;d.nivel=e.nivel||d.nivel||3;
     const resto=[...d.assuntos];
     const ass=md.assuntos.map(ma=>{const i=resto.findIndex(a=>norm(a.nome)===norm(ma.nome));const a=i>=0?resto.splice(i,1)[0]:{id:uid(),nome:ma.nome,status:"pendente"};a.pri=ma.pri;a.foco=ma.foco||"";return a});
+    resto.forEach(a=>{delete a.pri;delete a.foco});
     d.assuntos=[...ass,...resto];novas.push(d);
   });
   // matérias fora deste edital ficam guardadas, com peso 0 (sem tempo no plano)
@@ -986,13 +990,13 @@ function aplicarModelo(M,escolhas){
 const MIN_PARTE={1:[60,35],2:[50,35],3:[35,35],4:[15,40],5:[0,35]};// minutos de teoria e de questões por parte do assunto
 function gerarDatado(p,M,ant){
   const st=stats(),B=Math.max(25,+p.bloco||50),prova=D.edital.dataProva||M.dataProva,H=hoje();
-  const velho=ant&&ant.datas&&ant.modelo===M.id?ant.datas:{};
+  const velho=ant&&ant.datas?ant.datas:{},mesmo=!!ant&&ant.modelo===M.id;
   let ini=p.comeco&&p.comeco>H?p.comeco:H;
   if((velho[H]||[]).some(b=>blocoFeito(H,b))&&ini===H)ini=addDias(H,1);
   const datas={};const arred=m=>Math.round(m/5)*5;
   // o que já foi feito continua no histórico; o que ficou para trás volta para a fila
   const vivos={};
-  for(const k in velho)velho[k].forEach(b=>{if(b.ass&&b.pt!==undefined&&!b.perdido){const c=b.ass+":"+b.pt+":"+b.tipo;(vivos[c]=vivos[c]||[]).push({min:b.min,ok:blocoFeito(k,b)})}});
+  for(const k in velho)velho[k].forEach(b=>{if(mesmo&&b.ass&&b.pt!==undefined&&!b.perdido){const c=b.ass+":"+b.pt+":"+b.tipo;(vivos[c]=vivos[c]||[]).push({min:b.min,ok:blocoFeito(k,b)})}});
   for(const k in velho)if(k<ini)datas[k]=velho[k].map(b=>blocoFeito(k,b)?b:{...b,perdido:1});
   const jaFez=(a,pt,tipo,np)=>{// minutos que faltam (null = calcular inteiro)
     if(a.status==="revisado")return 0;
@@ -1182,7 +1186,7 @@ function renderPlano(box,c){
     <details class="plano-det"><summary><b>Visão geral, semana a semana</b></summary><div class="tbl"><table><thead><tr><th>Semana</th><th>Período</th><th>Foco</th><th class="n">Assuntos</th><th class="n">Simulado</th><th class="n">Horas</th><th class="n">Cumprido</th></tr></thead><tbody>${semanas.map(w=>`<tr><td>${w.n}</td><td>${fmtData(w.a).slice(0,5)} a ${fmtData(addDias(w.a,6)).slice(0,5)}</td><td>${esc(w.fase)}</td><td class="n">${w.as||"—"}</td><td class="n">${w.sim||"—"}</td><td class="n">${fmtH(w.min)}</td><td class="n">${w.a<=H&&w.min?Math.round(100*w.ok/w.min)+"%":"—"}</td></tr>`).join("")}</tbody></table></div></details>
     <details class="plano-det"><summary><b>Horas por matéria e seu acerto</b></summary><div class="tbl"><table><thead><tr><th>Matéria</th><th class="n">Pontos na prova</th><th class="n">Horas no plano</th><th class="n">Seu acerto</th></tr></thead><tbody>${(M.disciplinas||[]).map(md=>{const d=discPorNome(md.nome,md.alias);if(!d)return"";const a=acertoDisc(md.nome,stats());return`<tr><td>${esc(d.nome)}</td><td class="n">${md.pontos}</td><td class="n">${fmtH(hd[d.id]||0)}</td><td class="n">${a.q?pctTxt(a.q,a.a)+" em "+a.q:"—"}</td></tr>`}).join("")}</tbody></table></div></details>
     ${c.fora&&c.fora.length?`<details class="plano-det"><summary><b>Assuntos que não couberam</b></summary><ul>${c.fora.map(x=>`<li><b>${esc(x.d)}:</b> ${x.a.map(a=>`${esc(a.n)} (${a.pri})`).join("; ")}</li>`).join("")}</ul></details>`:""}
-    <details class="plano-det"><summary><b>Como este plano foi montado</b></summary><ul><li>${esc(M.resumo||"")} Base: ${esc(M.edital||"")}.</li><li>Suas respostas definem o tempo: quem sabe pouco recebe mais teoria; quem domina a matéria vai direto às questões.</li><li>${D.camocim&&D.camocim.total?`${D.camocim.total} questões que você respondeu no Método Camocim entraram na conta (dados de ${fmtData(D.camocim.em)}).`:"Suas respostas no Método Camocim entram na conta quando você atualizar o plano."} Abaixo de 60% de acerto, a matéria ganha reforço; acima de 85%, perde tempo para as outras.</li><li>${esc(M.aviso||"")}</li></ul></details>
+    <details class="plano-det"><summary><b>Como este plano foi montado</b></summary><ul><li>${esc(M.resumo||"")} Base: ${esc(M.edital||"")}.</li><li>Suas respostas definem o tempo: quem sabe pouco recebe mais teoria; quem domina a matéria vai direto às questões.</li><li>${D.camocim&&D.camocim.total?`${D.camocim.total} questões que você respondeu no Método Camocim entraram na conta (dados de ${fmtData(D.camocim.em)}).`:"Suas respostas no Método Camocim entram na conta quando você atualizar o plano."} Abaixo de 60% de acerto, a matéria ganha reforço; acima de 85%, perde tempo para as outras.</li>${M.notaMaterias?`<li>${esc(M.notaMaterias)}</li>`:""}<li>${esc(M.aviso||"")}</li></ul></details>
     <details class="crono-dicas"><summary><b>Dicas para o seu perfil</b></summary><ul>${dicasCrono(p).map(t=>`<li>${esc(t)}</li>`).join("")}</ul></details>`;
   $("plAnt").onclick=()=>{semPlano--;renderCrono()};$("plProx").onclick=()=>{semPlano++;renderCrono()};if($("plHoje"))$("plHoje").onclick=()=>{semPlano=0;renderCrono()};
   $("btnQuest").onclick=()=>abrirQuest();$("btnReger").onclick=e=>refazerPlano(e.currentTarget,"Plano atualizado com o seu desempenho.");ligarAtraso(box);
@@ -1194,6 +1198,7 @@ function qzDiscs(){
   QZ.fase="pos";
   QZ.discs=M.disciplinas.map((md,i)=>{const d=exemplo?null:discPorNome(md.nome,md.alias);return{id:d?d.id:"m"+i,nome:md.nome,peso:md.pontos,nivel:d?d.nivel:0,novo:!d}});qzNivelPadrao();
 }
+function qzCamocim(){const q=QZ,id=q.modelo;q.cam=null;if(!id)return;buscarCamocim(modelo(id)).then(c=>{if(QZ!==q||q.modelo!==id)return;q.cam=c||false;if($("dlgQ").open&&qzPasso===3){lerQuest();renderQuest()}})}
 function qzNivelPadrao(){const n={iniciante:1,intermediario:3,avancado:4}[QZ.exp]||3;QZ.discs.forEach(d=>{if(d.novo&&!d.mexido)d.nivel=n})}
 
 /* ---------- questionário em etapas ---------- */
@@ -1208,13 +1213,13 @@ async function abrirQuest(){
       feriados:p.feriados!==undefined?p.feriados:true,folgaDe:p.folgaDe||"",folgaAte:p.folgaAte||"",cam:null};
   if(!QZ.modelo&&!D.crono&&MODELOS().length&&(exemplo||!D.edital.concurso))QZ.modelo=MODELOS()[0].id;
   if(QZ.modelo&&!MODELOS().some(m=>m.id===QZ.modelo))QZ.modelo=null;
-  qzDiscs();buscarCamocim(modelo(QZ.modelo)||MODELOS()[0]).then(c=>{if(QZ){QZ.cam=c||false;if($("dlgQ").open&&qzPasso===3){lerQuest();renderQuest()}}});
+  qzDiscs();qzCamocim();
   qzPasso=0;renderQuest();const dl=$("dlgQ");if(!dl.open)dl.showModal();
 }
 const QZ_PASSOS=["Sua prova","Tempo disponível","Foco e simulados","Suas matérias","Resumo"];
 function lerQuest(){
   const v=id=>$(id)?$(id).value:undefined;const b=$("dlgQBody");
-  if(qzPasso===0&&b.querySelector('[name=qMod]')){const m=b.querySelector('[name=qMod]:checked').value||null;if(m!==QZ.modelo){QZ.modelo=m;qzDiscs()}}
+  if(qzPasso===0&&b.querySelector('[name=qMod]')){const m=b.querySelector('[name=qMod]:checked').value||null;if(m!==QZ.modelo){QZ.modelo=m;qzDiscs();qzCamocim()}}
   if(qzPasso===0&&QZ.modelo){const ex=b.querySelector('[name=qExp]:checked');if(ex)QZ.exp=ex.value;QZ.fase="pos";qzNivelPadrao()}
   else if(qzPasso===0&&$("qConc")){QZ.concurso=v("qConc").trim();QZ.banca=v("qBanca").trim();QZ.dataProva=v("qData");QZ.fase=b.querySelector('[name=qFase]:checked').value;QZ.exp=b.querySelector('[name=qExp]:checked').value}
   if(qzPasso===1){QZ.dias=DIAS.map((_,i)=>+v("qD"+i)||0);QZ.turno=b.querySelector('[name=qTurno]:checked').value;QZ.inicio=v("qIni")||"19:00"}
@@ -1245,7 +1250,7 @@ function renderQuest(){
     <label style="max-width:200px">Começo os estudos às<input id="qIni" type="time" value="${esc(QZ.inicio)}"></label>`;
   if(qzPasso===2)corpo=`<h3>Por quanto tempo você consegue manter a concentração sem pausa?</h3>${radio("qConc",QZ.conc,Object.entries(CONC).map(([k,c])=>[k,c.txt,`Pomodoro de ${c.foco} min de foco + ${c.pausa} de pausa · blocos de ${fmtH(c.bloco)}`]))}
     ${QZ.fase==="pos"?`<h3>Simulados</h3><label class="check"><input type="checkbox" id="qSim" ${QZ.simulado?"checked":""}> ${M?"Quero fazer simulados: a cada 15 dias e, no último mês, toda semana (precisa de pelo menos 2 h livres no dia)":"Quero fazer um simulado por semana (precisa de pelo menos 2 h livres no dia)"}</label><label style="max-width:220px">Dia do simulado<select id="qDiaSim">${DIAS.map((d,i)=>`<option value="${i}" ${QZ.diaSim===i?"selected":""}>${d}</option>`).join("")}</select></label>`:`<p class="small muted">Os simulados semanais entram no cronograma quando você marcar que o edital foi publicado.</p>`}${M?`<h3>O que mais entra no plano</h3><label class="check"><input type="checkbox" id="qDisc" ${QZ.discursiva?"checked":""}> Treinar uma discursiva por semana</label><label class="check"><input type="checkbox" id="qLei" ${QZ.lei?"checked":""}> Ler lei seca uma vez por semana</label><label class="check"><input type="checkbox" id="qFer" ${QZ.feriados?"checked":""}> Folgar em ${(M.feriados||[]).map(f=>fmtData(f).slice(0,5)).join(" e ")}</label><div class="row"><label>Começar em<input id="qCom" type="date" min="${hoje()}" max="${addDias(M.dataProva,-2)}" value="${esc(QZ.comeco)}"></label><label>Folga ou viagem: de (opcional)<input id="qFde" type="date" value="${esc(QZ.folgaDe)}"></label><label>até<input id="qFate" type="date" value="${esc(QZ.folgaAte)}"></label></div>`:""}`;
-  if(qzPasso===3&&M)corpo=`<p class="small muted">As matérias e os pontos são os do edital. Diga o quanto você já sabe e como se sente com cada uma.${QZ.cam===null&&sb&&!offline?" Buscando suas respostas no Método Camocim…":QZ.cam&&QZ.cam.total?` Seu acerto vem de ${QZ.cam.total} questões respondidas no Método Camocim.`:""}</p><div class="tbl"><table class="qz-tab"><thead><tr><th>Matéria</th><th>Pontos</th><th>Seu acerto</th><th>Quanto já sei</th><th>Como me sinto</th></tr></thead><tbody>${QZ.discs.map(d=>{const a=QZ.cam&&QZ.cam.disc&&QZ.cam.disc[norm(d.nome)]||{q:0,a:0};return`<tr><td>${esc(d.nome)}</td><td data-l="Pontos" class="mono">${d.peso}</td><td data-l="Seu acerto" class="mono">${a.q?pctTxt(a.q,a.a)+" ("+a.q+")":"—"}</td><td data-l="Quanto já sei"><select id="qN_${d.id}">${[1,2,3,4,5].map(n=>`<option value="${n}" ${+d.nivel===n?"selected":""}>${NIVEIS[n]}</option>`).join("")}</select></td><td data-l="Como me sinto"><select id="qG_${d.id}"><option value="neutro">Normal</option><option value="gosto" ${QZ.gosto[d.id]==="gosto"?"selected":""}>Gosto / tenho facilidade</option><option value="dificil" ${QZ.gosto[d.id]==="dificil"?"selected":""}>Tenho dificuldade</option></select></td></tr>`}).join("")}</tbody></table></div>`;
+  if(qzPasso===3&&M)corpo=`<p class="small muted">${M.notaMaterias?esc(M.notaMaterias):"As matérias e os pontos são os do edital."} Diga o quanto você já sabe e como se sente com cada uma.${QZ.cam===null&&sb&&!offline?" Buscando suas respostas no Método Camocim…":QZ.cam&&QZ.cam.total?` Seu acerto vem de ${QZ.cam.total} questões respondidas no Método Camocim.`:""}</p><div class="tbl"><table class="qz-tab"><thead><tr><th>Matéria</th><th>Pontos</th><th>Seu acerto</th><th>Quanto já sei</th><th>Como me sinto</th></tr></thead><tbody>${QZ.discs.map(d=>{const a=QZ.cam&&QZ.cam.disc&&QZ.cam.disc[norm(d.nome)]||{q:0,a:0};return`<tr><td>${esc(d.nome)}</td><td data-l="Pontos" class="mono">${d.peso}</td><td data-l="Seu acerto" class="mono">${a.q?pctTxt(a.q,a.a)+" ("+a.q+")":"—"}</td><td data-l="Quanto já sei"><select id="qN_${d.id}">${[1,2,3,4,5].map(n=>`<option value="${n}" ${+d.nivel===n?"selected":""}>${NIVEIS[n]}</option>`).join("")}</select></td><td data-l="Como me sinto"><select id="qG_${d.id}"><option value="neutro">Normal</option><option value="gosto" ${QZ.gosto[d.id]==="gosto"?"selected":""}>Gosto / tenho facilidade</option><option value="dificil" ${QZ.gosto[d.id]==="dificil"?"selected":""}>Tenho dificuldade</option></select></td></tr>`}).join("")}</tbody></table></div>`;
   if(qzPasso===3&&!M)corpo=`<p class="small muted">Para cada matéria, informe o peso na prova (quantidade de questões ou peso do edital), o quanto você já sabe e como se sente com ela.</p>
     ${QZ.discs.length?`<div class="tbl"><table class="qz-tab"><thead><tr><th>Matéria</th><th>Peso</th><th>Quanto já sei</th><th>Como me sinto</th></tr></thead><tbody>${QZ.discs.map(d=>`<tr><td>${esc(d.nome)}</td><td data-l="Peso"><input type="number" min="0" step="1" id="qP_${d.id}" value="${esc(d.peso)}" style="width:70px"></td><td data-l="Quanto já sei"><select id="qN_${d.id}">${[1,2,3,4,5].map(n=>`<option value="${n}" ${+d.nivel===n?"selected":""}>${NIVEIS[n]}</option>`).join("")}</select></td><td data-l="Como me sinto"><select id="qG_${d.id}"><option value="neutro">Normal</option><option value="gosto" ${QZ.gosto[d.id]==="gosto"?"selected":""}>Gosto / tenho facilidade</option><option value="dificil" ${QZ.gosto[d.id]==="dificil"?"selected":""}>Tenho dificuldade</option></select></td></tr>`).join("")}</tbody></table></div>`:""}
     <label>${QZ.discs.length?"Faltou alguma matéria? ":""}Escreva uma por linha (peso 1 e nível intermediário; ajuste depois no Edital)<textarea id="qNovas" rows="3" placeholder="Língua Portuguesa&#10;Direito Tributário&#10;Contabilidade Geral">${esc(QZ.novas)}</textarea></label>`;

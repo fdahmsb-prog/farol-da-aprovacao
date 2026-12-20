@@ -1,5 +1,5 @@
 // Farol da Aprovação — service worker (funciona offline)
-const VERSAO = "farol-v10-1";
+const VERSAO = "farol-v11-1";
 const ARQUIVOS = ["./", "./index.html", "./config.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
